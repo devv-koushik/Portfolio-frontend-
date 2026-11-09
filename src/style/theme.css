@@ -1240,6 +1240,24 @@
     font-weight: 700;
 }
 
+[data-theme="light"] .review-subtitle {
+    color: #64748b;
+}
+
+[data-theme="light"] .review-input {
+    background-color: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    color: #0f172a;
+    border-radius: 8px;
+    font-family: inherit;
+}
+
+[data-theme="light"] .review-input:focus {
+    border-color: #b74b4b;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(183, 75, 75, 0.15);
+}
+
 [data-theme="light"] .review-textarea {
     background-color: #f8fafc;
     border: 1.5px solid #cbd5e1;

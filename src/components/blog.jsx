@@ -117,7 +117,12 @@ const blogPosts = [
 
 const Blog = () => {
     const [expandedBlogs, setExpandedBlogs] = useState({});
-    const [review, setReview] = useState('');
+    const [reviewForm, setReviewForm] = useState({
+        name: '',
+        email: '',
+        content: '',
+        botCheck: ''
+    });
     const [reviewStatus, setReviewStatus] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
@@ -147,14 +152,18 @@ const Blog = () => {
         }));
     };
 
-    const handleReviewChange = (event) => {
-        setReview(event.target.value);
+    const handleReviewInputChange = (event) => {
+        const { name, value } = event.target;
+        setReviewForm(prevState => ({
+            ...prevState,
+            [name]: value
+        }));
     };
 
     const handleReviewSubmit = async (event) => {
         event.preventDefault();
 
-        if (review.trim() === '') {
+        if (reviewForm.content.trim() === '') {
             setReviewStatus('Please enter a review before submitting.');
             return;
         }
@@ -165,13 +174,13 @@ const Blog = () => {
             const response = await fetch('https://portfolio-backend-mongo-g5n6.onrender.com/api/blogs', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ content: review })
+                body: JSON.stringify(reviewForm)
             });
 
             if (response.ok) {
                 setReviewStatus('Thanks for your review! It has been submitted successfully. 👍');
                 setIsSubmitted(true);
-                setReview('');
+                setReviewForm({ name: '', email: '', content: '', botCheck: '' });
             } else {
                 setReviewStatus('Failed to submit review. Please try again.');
             }
@@ -223,13 +232,46 @@ const Blog = () => {
             <footer className="blog-footer">
                 <div className="review-section">
                     <h3>Leave a Review!</h3>
+                    <p className="review-subtitle">Share your thoughts or feedback on any of the articles.</p>
                     <form onSubmit={handleReviewSubmit} className="review-form">
+                        {/* Honeypot field for bot protection */}
+                        <input
+                            type="text"
+                            name="botCheck"
+                            style={{ display: 'none' }}
+                            value={reviewForm.botCheck}
+                            onChange={handleReviewInputChange}
+                            tabIndex="-1"
+                            autoComplete="off"
+                        />
+                        <div className="review-inputs-row">
+                            <input
+                                type="text"
+                                name="name"
+                                value={reviewForm.name}
+                                onChange={handleReviewInputChange}
+                                placeholder="Your Name (Optional)"
+                                className="review-input"
+                                disabled={isSubmitting}
+                            />
+                            <input
+                                type="email"
+                                name="email"
+                                value={reviewForm.email}
+                                onChange={handleReviewInputChange}
+                                placeholder="Your Email (Optional)"
+                                className="review-input"
+                                disabled={isSubmitting}
+                            />
+                        </div>
                         <textarea
-                            value={review}
-                            onChange={handleReviewChange}
+                            name="content"
+                            value={reviewForm.content}
+                            onChange={handleReviewInputChange}
                             placeholder="Tell me what you think of the blog..."
                             rows="4"
                             className="review-textarea"
+                            required
                             disabled={isSubmitting}
                         />
                         {!isSubmitted && (

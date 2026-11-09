@@ -1,7 +1,7 @@
 // frontend/src/components/Navbar.jsx
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { IoMenu, IoClose, IoSunny, IoMoon } from 'react-icons/io5'; 
+import { IoMenu, IoClose, IoSunny, IoMoon } from 'react-icons/io5';
 import { NavLink, useLocation } from 'react-router-dom';
 import '../style/Navbar.css';
 
