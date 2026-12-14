@@ -271,7 +271,7 @@ const Contact = () => {
                                     value={formData.name} onChange={handleChange} />
                                 <span>Full Name</span>
                             </div>
-                            
+
                             {/* Honeypot Field */}
                             <input type="text" name="botCheck" style={{ display: 'none' }} value={formData.botCheck} onChange={handleChange} tabIndex="-1" autoComplete="off" />
 

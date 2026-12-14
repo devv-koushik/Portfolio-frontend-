@@ -99,7 +99,7 @@
 /* Active item text: crisp white on the crimson capsule */
 [data-theme="light"] .nav-capsule-item.active {
     color: #ffffff !important;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 /* Theme Switcher Pill */
@@ -713,19 +713,6 @@
 }
 
 /* --- Top Header Actions --- */
-[data-theme="light"] .about-action-btn.view-cv-btn {
-    background: #f0f7f9;
-    border: 1px solid #d9e6ed;
-    color: #0f172a;
-}
-
-[data-theme="light"] .about-action-btn.view-cv-btn:hover {
-    background: #e2edf2;
-    border-color: #cbd5e1;
-    color: #0f172a;
-    transform: translateY(-2px);
-}
-
 [data-theme="light"] .about-action-btn.download-btn {
     background: #f0f7f9;
     border: 1.5px solid #b74b4b;
@@ -735,19 +722,6 @@
 [data-theme="light"] .about-action-btn.download-btn:hover {
     background: #b74b4b;
     color: #ffffff;
-    box-shadow: 0 4px 14px rgba(183, 75, 75, 0.35);
-    transform: translateY(-2px);
-}
-
-[data-theme="light"] .about-action-btn.contact-btn {
-    background: #b74b4b;
-    border: 1.5px solid #b74b4b;
-    color: #ffffff;
-}
-
-[data-theme="light"] .about-action-btn.contact-btn:hover {
-    background: #9e3939;
-    border-color: #9e3939;
     box-shadow: 0 4px 14px rgba(183, 75, 75, 0.35);
     transform: translateY(-2px);
 }

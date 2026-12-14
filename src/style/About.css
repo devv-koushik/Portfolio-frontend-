@@ -24,6 +24,7 @@
   width: 90vw;
   max-width: 1250px;
   margin: 0 auto 80px;
+  padding-top: 105px;
   position: relative;
   z-index: 1;
 }
@@ -46,7 +47,7 @@
 .about-top-bar {
   display: flex;
   justify-content: flex-end;
-  padding: 24px 0 10px;
+  padding: 0 0 10px;
 }
 
 .about-header-actions {
@@ -70,19 +71,6 @@
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.about-action-btn.view-cv-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #e2e8f0;
-}
-
-.about-action-btn.view-cv-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: #ffffff;
-  color: #ffffff;
-  transform: translateY(-2px);
-}
-
 .about-action-btn.download-btn {
   background: #0d1117;
   border: 1.5px solid var(--accent-red);
@@ -93,19 +81,6 @@
   background: var(--accent-red);
   color: #ffffff;
   box-shadow: 0 0 18px rgba(230, 57, 70, 0.5);
-  transform: translateY(-2px);
-}
-
-.about-action-btn.contact-btn {
-  background: var(--accent-red);
-  border: 1.5px solid var(--accent-red);
-  color: #ffffff;
-}
-
-.about-action-btn.contact-btn:hover {
-  background: #c52b37;
-  border-color: #c52b37;
-  box-shadow: 0 0 20px rgba(230, 57, 70, 0.6);
   transform: translateY(-2px);
 }
 

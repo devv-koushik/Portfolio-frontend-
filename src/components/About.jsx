@@ -1,16 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { 
-    FaDownload, FaEnvelope, FaLightbulb, FaGraduationCap, 
+    FaDownload, FaLightbulb, FaGraduationCap, 
     FaTrophy, FaBookOpen, FaGithub,
     FaMapMarkerAlt, FaClock, FaGlobeAmericas,
-    FaEye, FaFire, FaRobot, FaBrain
+    FaFire, FaRobot, FaBrain
 } from 'react-icons/fa';
 import { FaArrowUpRightFromSquare } from 'react-icons/fa6';
 import { SiPython, SiReact, SiArduino } from 'react-icons/si';
-import { Link } from 'react-router-dom';
 import SpotlightCard from './SpotlightCard';
-import ResumeModal from './ResumeModal';
 import '../style/About.css';
 
 const PROJECTS_DATA = [
@@ -84,7 +82,6 @@ const PROJECTS_DATA = [
 
 const About = () => {
     const [selectedCategory, setSelectedCategory] = useState('all');
-    const [isResumeOpen, setIsResumeOpen] = useState(false);
     const [currentTime, setCurrentTime] = useState('');
 
     // Live Kolkata Time (IST / UTC+5:30)
@@ -136,15 +133,9 @@ const About = () => {
             {/* Header Actions */}
             <div className="about-top-bar">
                 <div className="about-header-actions">
-                    <button className="about-action-btn view-cv-btn" onClick={() => setIsResumeOpen(true)}>
-                        <FaEye /> Preview CV
-                    </button>
                     <a href="/assets/My_CV.pdf" download="Koushik_Bhowmick_CV.pdf" className="about-action-btn download-btn">
                         <FaDownload /> Download CV
                     </a>
-                    <Link to="/contact" className="about-action-btn contact-btn">
-                        <FaEnvelope /> Contact Me
-                    </Link>
                 </div>
             </div>
 
@@ -413,9 +404,6 @@ const About = () => {
                     </div>
                 </div>
             </section>
-
-            {/* In-page Resume Modal */}
-            <ResumeModal isOpen={isResumeOpen} onClose={() => setIsResumeOpen(false)} />
         </div>
     );
 };
