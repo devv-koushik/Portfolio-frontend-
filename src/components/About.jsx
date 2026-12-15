@@ -1,15 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { 
-    FaDownload, FaLightbulb, FaGraduationCap, 
-    FaTrophy, FaBookOpen, FaGithub,
-    FaMapMarkerAlt, FaClock, FaGlobeAmericas,
-    FaFire, FaRobot, FaBrain
+import { Link } from 'react-router-dom';
+import {
+    motion,
+    AnimatePresence,
+    useScroll,
+    useSpring,
+    useReducedMotion,
+} from 'framer-motion';
+import {
+    FaDownload, FaGithub, FaGraduationCap, FaTrophy, FaBookOpen,
+    FaFire, FaRobot, FaBrain, FaPlus, FaMinus, FaMedal, FaCode, FaFlask,
 } from 'react-icons/fa';
 import { FaArrowUpRightFromSquare } from 'react-icons/fa6';
 import { SiPython, SiReact, SiArduino } from 'react-icons/si';
-import SpotlightCard from './SpotlightCard';
 import '../style/About.css';
+
+/* ---------------------------------------------------------------- data */
 
 const PROJECTS_DATA = [
     {
@@ -80,330 +87,426 @@ const PROJECTS_DATA = [
     },
 ];
 
+const FILTERS = [
+    { id: 'all', label: 'All' },
+    { id: 'ai', label: 'AI & Vision' },
+    { id: 'web', label: 'Full-Stack' },
+    { id: 'iot', label: 'IoT' },
+];
+
+const JOURNEY = [
+    {
+        tag: 'Education',
+        title: 'B.Tech in CSE (AI)',
+        text: 'University of Engineering & Management, Kolkata. Expected graduation 2028. Deep Learning, Computer Vision, DSA, Cloud & Database Systems.',
+        icon: <FaGraduationCap />,
+    },
+    {
+        tag: 'Competition',
+        title: 'SIH 2026 Internal Round Finalist',
+        text: 'Qualified with UniScheduler AI, a constraint-based timetable solver for multi-department universities.',
+        icon: <FaMedal />,
+    },
+    {
+        tag: 'Open Source',
+        title: 'Active GitHub Contributor',
+        text: 'Consistently shipping repositories at @devv-koushik, from CV pipelines to full-stack apps.',
+        icon: <FaGithub />,
+    },
+    {
+        tag: 'Practice',
+        title: 'LeetCode Problem Solver',
+        text: 'Regular practice across Data Structures, Dynamic Programming & Algorithms.',
+        icon: <FaCode />,
+    },
+    {
+        tag: 'Research',
+        title: 'Paper Presentation at UEM',
+        text: 'Presented a research paper on “NANOTECH FOR GREEN FUTURE”.',
+        icon: <FaFlask />,
+    },
+    {
+        tag: 'Beyond code',
+        title: 'International Karate Participant',
+        text: 'Represented at an international martial arts tournament.',
+        icon: <FaTrophy />,
+    },
+];
+
+const CERTS = [
+    {
+        name: 'Developing Soft Skills and Personality',
+        issuer: 'IIT Kanpur · NPTEL Verified',
+        file: '/assets/Documents/Developing Soft Skills and Personality.pdf',
+        download: 'Koushik_NPTEL_SoftSkills.pdf',
+    },
+    {
+        name: 'Introduction to Programming in C',
+        issuer: 'IIT Kharagpur · NPTEL Verified',
+        file: '/assets/Documents/Introduction to Programming in C.pdf',
+        download: 'Koushik_NPTEL_C_Programming.pdf',
+    },
+    { name: 'Introduction to Java Programming', issuer: 'NPTEL · Coursework Completed' },
+    { name: 'The Joy of Computing Using Python', issuer: 'NPTEL · Coursework Completed' },
+];
+
+const RADAR = [
+    'YOLOv8 & OpenCV',
+    'Next.js 15 & React 19',
+    'Agentic AI & LLMs',
+    'TensorRT & Quantization',
+    'Microservices & Docker',
+];
+
+/* ------------------------------------------------------------- helpers */
+
+const Reveal = ({ children, delay = 0, className = '', as = 'div', ...rest }) => {
+    const reduce = useReducedMotion();
+    const Tag = motion[as];
+    return (
+        <Tag
+            {...rest}
+            className={className}
+            initial={reduce ? false : { opacity: 0, y: 26 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+        >
+            {children}
+        </Tag>
+    );
+};
+
+const SectionHead = ({ index, label, title, children }) => (
+    <Reveal className="ab-head">
+        <span className="ab-eyebrow"><b>{index}</b> / {label}</span>
+        <h2 className="ab-h2">{title}</h2>
+        {children && <p className="ab-lead">{children}</p>}
+    </Reveal>
+);
+
+/* ----------------------------------------------------------- component */
+
 const About = () => {
+    const reduce = useReducedMotion();
     const [selectedCategory, setSelectedCategory] = useState('all');
+    const [openId, setOpenId] = useState(PROJECTS_DATA[0].id);
     const [currentTime, setCurrentTime] = useState('');
 
-    // Live Kolkata Time (IST / UTC+5:30)
+    // Live Kolkata time (IST / UTC+5:30)
     useEffect(() => {
-        const updateClock = () => {
-            const now = new Date();
-            const timeString = now.toLocaleTimeString('en-US', {
-                timeZone: 'Asia/Kolkata',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: true,
-            });
-            setCurrentTime(timeString);
+        const tick = () => {
+            setCurrentTime(
+                new Date().toLocaleTimeString('en-US', {
+                    timeZone: 'Asia/Kolkata',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true,
+                })
+            );
         };
-        updateClock();
-        const interval = setInterval(updateClock, 1000);
-        return () => clearInterval(interval);
+        tick();
+        const id = setInterval(tick, 1000);
+        return () => clearInterval(id);
     }, []);
 
-    // Intersection observer for fade-in cards
-    useEffect(() => {
-        const cards = document.querySelectorAll('.milestone-card');
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('show');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            },
-            { threshold: 0.15 }
-        );
-        cards.forEach((card) => observer.observe(card));
-        return () => observer.disconnect();
-    }, []);
+    // Timeline progress line
+    const tlRef = useRef(null);
+    const { scrollYProgress } = useScroll({
+        target: tlRef,
+        offset: ['start 70%', 'end 60%'],
+    });
+    const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.4 });
 
-    const filteredProjects = selectedCategory === 'all'
+    const filtered = selectedCategory === 'all'
         ? PROJECTS_DATA
         : PROJECTS_DATA.filter((p) => p.category === selectedCategory);
 
+    const pickFilter = (id) => {
+        setSelectedCategory(id);
+        const next = id === 'all' ? PROJECTS_DATA : PROJECTS_DATA.filter((p) => p.category === id);
+        setOpenId(next[0] ? next[0].id : null);
+    };
+
     return (
-        <div className="about-page-wrapper">
+        <div className="about-page-wrapper ab">
             <Helmet>
                 <title>About - Koushik Bhowmick | Journey & Experience</title>
                 <meta name="description" content="Learn more about Koushik Bhowmick, a Full-Stack and AI Developer building scalable web systems and computer vision solutions." />
             </Helmet>
-            {/* Header Actions */}
-            <div className="about-top-bar">
-                <div className="about-header-actions">
-                    <a href="/assets/My_CV.pdf" download="Koushik_Bhowmick_CV.pdf" className="about-action-btn download-btn">
-                        <FaDownload /> Download CV
-                    </a>
+
+            {/* ============ 01 HERO ============ */}
+            <header className="ab-hero">
+                <div className="ab-hero-grid" aria-hidden="true" />
+
+                <Reveal className="ab-status">
+                    <span className="ab-pulse" aria-hidden="true" />
+                    Open to work
+                    <span className="ab-status-sep" />
+                    <span className="ab-mono">IST {currentTime || '--:--:--'}</span>
+                </Reveal>
+
+                <Reveal delay={0.05} as="h1" className="ab-hero-title">
+                    <span className="ab-line-solid">AI that sees.</span>
+                    <span className="ab-line-outline">Web that scales<i>.</i></span>
+                </Reveal>
+
+                <Reveal delay={0.12} className="ab-hero-row">
+                    <p className="ab-hero-sub">
+                        I&rsquo;m <strong>Koushik Bhowmick</strong>, a B.Tech, CSE (AI) student from
+                        Kolkata. I turn deep neural architectures like YOLO &amp; CNNs into fast, reactive
+                        products people can actually use.
+                    </p>
+                    <div className="ab-cta">
+                        <a href="/assets/My_CV.pdf" download="Koushik_Bhowmick_CV.pdf" className="ab-btn ab-btn-solid">
+                            <FaDownload aria-hidden="true" /> Download CV
+                        </a>
+                        <a href="https://github.com/devv-koushik" target="_blank" rel="noreferrer" className="ab-btn ab-btn-ghost">
+                            <FaGithub aria-hidden="true" /> @devv-koushik
+                        </a>
+                    </div>
+                </Reveal>
+
+                <Reveal delay={0.18} as="dl" className="ab-meta">
+                    <div><dt>Based in</dt><dd>Kolkata, India</dd></div>
+                    <div><dt>Studying</dt><dd>B.Tech, CSE (AI), UEM</dd></div>
+                    <div><dt>Graduating</dt><dd>2028</dd></div>
+                    <div><dt>Availability</dt><dd>Worldwide remote &amp; hybrid</dd></div>
+                </Reveal>
+            </header>
+
+            {/* ============ 02 PROFILE ============ */}
+            <section className="ab-section ab-profile">
+                <div className="ab-profile-text">
+                    <SectionHead index="01" label="Profile" title="Passionate technologist crafting next-gen solutions." />
+                    <Reveal delay={0.08}>
+                        <p className="ab-body">
+                            My workflow bridges deep neural architectures with reactive, high-performance web
+                            frontends. I take ideas from mathematical concepts to production-grade deployments,
+                            and I am happiest when a model, an API and an interface all ship together.
+                        </p>
+                        <ul className="ab-hashtags" aria-label="Focus areas">
+                            <li>#computer-vision</li>
+                            <li>#full-stack</li>
+                            <li>#edge-inference</li>
+                            <li>#rest-apis</li>
+                        </ul>
+                    </Reveal>
+                </div>
+
+                <Reveal delay={0.1} className="ab-code" aria-label="Profile as code">
+                    <div className="ab-code-bar">
+                        <span className="ab-dots" aria-hidden="true"><i /><i /><i /></span>
+                        <span className="ab-code-tab">about.ts</span>
+                    </div>
+                    <pre className="ab-code-body"><code>
+                        <span className="ab-ln"><span className="c">// who, in 9 lines</span></span>
+                        <span className="ab-ln"><span className="k">const</span> koushik = {'{'}</span>
+                        <span className="ab-ln">  <span className="p">role</span>: <span className="s">&quot;Full-Stack &amp; AI Developer&quot;</span>,</span>
+                        <span className="ab-ln">  <span className="p">base</span>: <span className="s">&quot;Kolkata, India&quot;</span>,</span>
+                        <span className="ab-ln">  <span className="p">studying</span>: <span className="s">&quot;B.Tech, CSE (AI) @ UEM&quot;</span>,</span>
+                        <span className="ab-ln">  <span className="p">stack</span>: [<span className="s">&quot;React&quot;</span>, <span className="s">&quot;Python&quot;</span>, <span className="s">&quot;Flask&quot;</span>, <span className="s">&quot;YOLOv8&quot;</span>],</span>
+                        <span className="ab-ln">  <span className="p">repos</span>: <span className="n">15</span>,</span>
+                        <span className="ab-ln">  <span className="p">openToWork</span>: <span className="n">true</span>,</span>
+                        <span className="ab-ln">{'}'};</span>
+                    </code></pre>
+                    <div className="ab-code-status">
+                        <span>TypeScript</span>
+                        <span className="ab-mono">IST {currentTime || '--:--:--'}</span>
+                    </div>
+                </Reveal>
+            </section>
+
+            {/* ============ STATS BAND ============ */}
+            <Reveal className="ab-stats">
+                <div><b>{PROJECTS_DATA.length}</b><span>Featured projects</span></div>
+                <div><b>15+</b><span>GitHub repositories</span></div>
+                <div><b>4</b><span>NPTEL courses</span></div>
+                <div><b>3</b><span>Domains: AI · Web · IoT</span></div>
+            </Reveal>
+
+            {/* ============ RADAR MARQUEE ============ */}
+            <div className="ab-marquee" role="group" aria-label="Currently exploring">
+                <span className="ab-marquee-label">Now exploring</span>
+                <div className="ab-marquee-viewport">
+                    <ul className="ab-marquee-track">
+                        {[...RADAR, ...RADAR].map((item, i) => (
+                            <li key={`${item}-${i}`} aria-hidden={i >= RADAR.length ? 'true' : undefined}>{item}</li>
+                        ))}
+                    </ul>
                 </div>
             </div>
 
-            {/* 1. Interactive Bento Grid for About Me */}
-            <section className="bento-section">
-                <div className="section-title-wrap">
-                    <h2><span className="accent-bar"></span> About & Engineering Profile</h2>
-                    <p>Building at the convergence of Artificial Intelligence, Computer Vision, and scalable Web Systems.</p>
+            {/* ============ 03 PROJECTS ============ */}
+            <section className="ab-section" id="projects-showcase">
+                <SectionHead index="02" label="Work" title="Selected projects">
+                    Production apps, hackathon builds and AI experiments, straight from GitHub.
+                </SectionHead>
+
+                <div className="ab-filters" role="tablist" aria-label="Filter projects">
+                    {FILTERS.map((f) => {
+                        const count = f.id === 'all'
+                            ? PROJECTS_DATA.length
+                            : PROJECTS_DATA.filter((p) => p.category === f.id).length;
+                        return (
+                            <button
+                                key={f.id}
+                                role="tab"
+                                aria-selected={selectedCategory === f.id}
+                                className={`ab-filter ${selectedCategory === f.id ? 'is-active' : ''}`}
+                                onClick={() => pickFilter(f.id)}
+                            >
+                                {f.label}<sup>{count}</sup>
+                            </button>
+                        );
+                    })}
                 </div>
 
-                <div className="bento-grid">
-                    {/* Box 1: Quick Bio & Passions (Span 7 cols) */}
-                    <SpotlightCard className="bento-box bento-bio" spotlightColor="rgba(230, 57, 70, 0.15)">
-                        <div className="bento-badge bio-badge">Full-Stack & AI</div>
-                        <h3>Passionate Technologist Crafting Next-Gen Solutions</h3>
-                        <p>
-                            I am a Computer Science engineering student specializing in Artificial Intelligence.
-                            My workflow bridges deep neural architectures (like YOLO & CNNs) with reactive, high-performance web frontends.
-                            I take ideas from mathematical concepts to production-grade deployments.
-                        </p>
-                        <div className="bento-bio-tags">
-                            <span className="bio-tag">🤖 Computer Vision</span>
-                            <span className="bio-tag">🌐 Full-Stack Architecture</span>
-                            <span className="bio-tag">⚡ Edge Inference</span>
-                            <span className="bio-tag">📊 RESTful APIs</span>
-                        </div>
-                    </SpotlightCard>
+                <ol className="ab-projects">
+                    {filtered.map((p, i) => {
+                        const open = openId === p.id;
+                        return (
+                            <li key={p.id} className={`ab-proj ${open ? 'is-open' : ''}`}>
+                                <button
+                                    className="ab-proj-head"
+                                    aria-expanded={open}
+                                    aria-controls={`panel-${p.id}`}
+                                    onClick={() => setOpenId(open ? null : p.id)}
+                                >
+                                    <span className="ab-proj-num">{String(i + 1).padStart(2, '0')}</span>
+                                    <span className="ab-proj-title">{p.title}</span>
+                                    <span className="ab-proj-cat">
+                                        <i style={{ background: p.badgeColor }} aria-hidden="true" />
+                                        {p.categoryLabel}
+                                    </span>
+                                    <span className="ab-proj-toggle" aria-hidden="true">
+                                        {open ? <FaMinus /> : <FaPlus />}
+                                    </span>
+                                </button>
 
-                    {/* Box 2: Location & Live Timezone (Span 5 cols) */}
-                    <SpotlightCard className="bento-box bento-location" spotlightColor="rgba(56, 189, 248, 0.15)">
-                        <div className="bento-badge loc-badge">Global Availability</div>
-                        <div className="location-header">
-                            <FaMapMarkerAlt className="loc-icon" />
-                            <div>
-                                <h4>Kolkata, India</h4>
-                                <span className="timezone-sub">Timezone: IST (UTC+05:30)</span>
-                            </div>
-                        </div>
-                        <div className="live-clock-card">
-                            <FaClock className="clock-icon" />
-                            <span className="live-clock-time">{currentTime || '10:30:00 AM'}</span>
-                            <span className="live-clock-tag">Live Local Time</span>
-                        </div>
-                        <div className="world-avail-pill">
-                            <FaGlobeAmericas /> Available for Worldwide Remote & Hybrid Roles
-                        </div>
-                    </SpotlightCard>
-
-                    {/* Box 3: University & Specialization (Span 4 cols) */}
-                    <SpotlightCard className="bento-box bento-edu" spotlightColor="rgba(245, 158, 11, 0.15)">
-                        <div className="bento-badge edu-badge">Education</div>
-                        <FaGraduationCap className="edu-big-icon" />
-                        <h4>B.Sc. in Computer Science (AI)</h4>
-                        <p className="edu-univ">University of Engineering & Management (UEM Kolkata)</p>
-                        <span className="edu-grad">Expected Graduation: 2028</span>
-                        <div className="edu-focus">
-                            <strong>Key Areas:</strong> Deep Learning, Computer Vision, DSA, Cloud & Database Systems.
-                        </div>
-                    </SpotlightCard>
-
-                    {/* Box 4: Currently Exploring / Learning (Span 4 cols) */}
-                    <SpotlightCard className="bento-box bento-exploring" spotlightColor="rgba(168, 85, 247, 0.15)">
-                        <div className="bento-badge exp-badge">Active Radar</div>
-                        <h4>Currently Exploring & Honing</h4>
-                        <p className="exp-sub">Pushing boundaries with cutting-edge tooling:</p>
-                        <div className="exploring-chips">
-                            <span className="chip highlight">🔥 YOLOv8 & OpenCV</span>
-                            <span className="chip highlight">⚡ Next.js 15 & React 19</span>
-                            <span className="chip">🤖 Agentic AI & LLMs</span>
-                            <span className="chip">🚀 TensorRT & Quantization</span>
-                            <span className="chip">☁️ Microservices & Docker</span>
-                        </div>
-                    </SpotlightCard>
-
-                    {/* Box 5: GitHub & Dev Activity (Span 4 cols) */}
-                    <SpotlightCard className="bento-box bento-github" spotlightColor="rgba(16, 185, 129, 0.15)">
-                        <div className="bento-badge git-badge">Coding Activity</div>
-                        <div className="github-handle">
-                            <FaGithub size={28} />
-                            <div>
-                                <h4>@devv-koushik</h4>
-                                <a href="https://github.com/devv-koushik" target="_blank" rel="noreferrer">View GitHub Profile ↗</a>
-                            </div>
-                        </div>
-                        <div className="git-metrics-grid">
-                            <div className="metric-cell">
-                                <span className="metric-val">15+</span>
-                                <span className="metric-lbl">Repositories</span>
-                            </div>
-                            <div className="metric-cell">
-                                <span className="metric-val">Active</span>
-                                <span className="metric-lbl">Daily Streak</span>
-                            </div>
-                            <div className="metric-cell">
-                                <span className="metric-val">DSA</span>
-                                <span className="metric-lbl">LeetCode Solver</span>
-                            </div>
-                        </div>
-                        <div className="git-motto">
-                            "Building. Learning. Breaking. Fixing. Repeating."
-                        </div>
-                    </SpotlightCard>
-                </div>
+                                <AnimatePresence initial={false}>
+                                    {open && (
+                                        <motion.div
+                                            id={`panel-${p.id}`}
+                                            className="ab-proj-panel"
+                                            initial={reduce ? false : { height: 0, opacity: 0 }}
+                                            animate={{ height: 'auto', opacity: 1 }}
+                                            exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                                            transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                                        >
+                                            <div className="ab-proj-body">
+                                                <span className="ab-proj-icon" aria-hidden="true">{p.icon}</span>
+                                                <div className="ab-proj-info">
+                                                    <p>{p.description}</p>
+                                                    <ul className="ab-tags">
+                                                        {p.tech.map((t) => <li key={t}>{t}</li>)}
+                                                    </ul>
+                                                </div>
+                                                {p.github && (
+                                                    <a
+                                                        href={p.github}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="ab-proj-link"
+                                                    >
+                                                        View source <FaArrowUpRightFromSquare aria-hidden="true" size={12} />
+                                                    </a>
+                                                )}
+                                            </div>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </li>
+                        );
+                    })}
+                </ol>
             </section>
 
-            {/* 2. Revamped Projects Section with Filter Tabs */}
-            <section className="projects-showcase-section" id="projects-showcase">
-                <div className="section-title-wrap">
-                    <h2><FaLightbulb style={{ color: '#e63946' }} /> Featured Engineering Projects</h2>
-                    <p>Production applications, hackathon innovations, and AI research projects analyzed from GitHub repositories.</p>
+            {/* ============ 04 JOURNEY ============ */}
+            <section className="ab-section ab-journey">
+                <div className="ab-journey-side">
+                    <SectionHead index="03" label="Journey" title="Milestones & achievements">
+                        Recognitions, competitive problem solving and research, in the order they stack up.
+                    </SectionHead>
                 </div>
 
-                {/* Filter Tabs */}
-                <div className="project-filter-tabs">
-                    <button
-                        className={`filter-tab ${selectedCategory === 'all' ? 'active' : ''}`}
-                        onClick={() => setSelectedCategory('all')}
-                    >
-                        All Projects ({PROJECTS_DATA.length})
-                    </button>
-                    <button
-                        className={`filter-tab ${selectedCategory === 'ai' ? 'active' : ''}`}
-                        onClick={() => setSelectedCategory('ai')}
-                    >
-                        AI & Computer Vision
-                    </button>
-                    <button
-                        className={`filter-tab ${selectedCategory === 'web' ? 'active' : ''}`}
-                        onClick={() => setSelectedCategory('web')}
-                    >
-                        Full-Stack Web
-                    </button>
-                    <button
-                        className={`filter-tab ${selectedCategory === 'iot' ? 'active' : ''}`}
-                        onClick={() => setSelectedCategory('iot')}
-                    >
-                        IoT & Embedded
-                    </button>
-                </div>
-
-                {/* Project Cards Grid */}
-                <div className="projects-grid">
-                    {filteredProjects.map((proj) => (
-                        <SpotlightCard
-                            key={proj.id}
-                            className="project-card"
-                            spotlightColor="rgba(230, 57, 70, 0.16)"
-                            borderColor="rgba(230, 57, 70, 0.35)"
-                        >
-                            <div className="project-card-header">
-                                <span className="project-category-badge" style={{ borderColor: proj.badgeColor, color: proj.badgeColor }}>
-                                    {proj.categoryLabel}
-                                </span>
-                                {proj.github && (
-                                    <a
-                                        href={proj.github}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="project-github-link"
-                                        title="View Source on GitHub"
-                                    >
-                                        <FaGithub size={18} />
-                                        <FaArrowUpRightFromSquare size={12} />
-                                    </a>
-                                )}
+                <div className="ab-tl" ref={tlRef}>
+                    <span className="ab-tl-rail" aria-hidden="true">
+                        <motion.span className="ab-tl-fill" style={{ scaleY: reduce ? 1 : fill }} />
+                    </span>
+                    <ol className="ab-tl-list">
+                    {JOURNEY.map((m) => (
+                        <Reveal as="li" className="ab-tl-item" key={m.title}>
+                            <span className="ab-tl-dot" aria-hidden="true">{m.icon}</span>
+                            <div>
+                                <span className="ab-tl-tag">{m.tag}</span>
+                                <h3>{m.title}</h3>
+                                <p>{m.text}</p>
                             </div>
-
-                            <div className="project-title-row">
-                                <span className="proj-icon-wrap">{proj.icon}</span>
-                                <h3>{proj.title}</h3>
-                            </div>
-
-                            <p className="project-desc">{proj.description}</p>
-
-                            <div className="project-tech-tags">
-                                {proj.tech.map((t) => (
-                                    <span key={t} className="tech-badge">{t}</span>
-                                ))}
-                            </div>
-                        </SpotlightCard>
+                        </Reveal>
                     ))}
+                    </ol>
                 </div>
             </section>
 
-            {/* 3. Tech Milestones, Awards & Certifications (Replacing High School Marks) */}
-            <section className="milestones-section">
-                <div className="section-title-wrap">
-                    <h2><FaTrophy style={{ color: '#f59e0b' }} /> Tech Milestones & Achievements</h2>
-                    <p>Recognitions, competitive problem solving, and research presentations.</p>
-                </div>
-
-                <div className="milestones-grid">
-                    {/* Tech Milestones */}
-                    <div className="milestone-card">
-                        <h3><FaTrophy style={{ color: '#f59e0b', marginRight: '8px' }} /> Milestones & Competitions</h3>
-                        <ul className="milestone-list">
-                            <li>
-                                <strong>SIH 2026 Internal Round Finalist:</strong> Qualified with UniScheduler AI constraint timetable solver.
-                            </li>
-                            <li>
-                                <strong>Active Open Source & GitHub Contributor:</strong> Consistently shipping repositories at @devv-koushik.
-                            </li>
-                            <li>
-                                <strong>LeetCode Problem Solver:</strong> Active practice across Data Structures, Dynamic Programming & Algorithms.
-                            </li>
-                            <li>
-                                <strong>Paper Presentation:</strong> Presented research paper on <em>"NANOTECH FOR GREEN FUTURE"</em> at UEM.
-                            </li>
-                            <li>
-                                <strong>International Karate Participant:</strong> Represented at international martial arts tournament.
-                            </li>
-                        </ul>
-                    </div>
-
-                    {/* Certifications with Verified Links */}
-                    <div className="milestone-card">
-                        <h3><FaBookOpen style={{ color: '#38bdf8', marginRight: '8px' }} /> Certified Coursework (NPTEL)</h3>
-                        <ul className="milestone-list">
-                            <li>
-                                <div>
-                                    <strong>Developing Soft Skills and Personality (IIT Kanpur)</strong>
-                                    <span className="cert-sub">NPTEL Verified</span>
-                                </div>
+            {/* ============ 05 CERTS ============ */}
+            <section className="ab-section ab-certs">
+                <SectionHead index="04" label="Learning" title="Certified coursework">
+                    <FaBookOpen aria-hidden="true" className="ab-inline-ico" /> NPTEL, the IIT-led national programme.
+                </SectionHead>
+                <ul className="ab-ledger">
+                    {CERTS.map((c) => (
+                        <Reveal as="li" className="ab-ledger-row" key={c.name}>
+                            <div>
+                                <strong>{c.name}</strong>
+                                <span>{c.issuer}</span>
+                            </div>
+                            {c.file ? (
                                 <a
-                                    href="/assets/Documents/Developing Soft Skills and Personality.pdf"
-                                    download="Koushik_NPTEL_SoftSkills.pdf"
-                                    className="cert-download-link"
+                                    href={c.file}
+                                    download={c.download}
                                     target="_blank"
                                     rel="noreferrer"
-                                    title="Download Certificate"
+                                    className="ab-ledger-link"
+                                    title="Download certificate"
                                 >
-                                    <FaDownload /> PDF
+                                    <FaDownload aria-hidden="true" /> PDF
                                 </a>
-                            </li>
-                            <li>
-                                <div>
-                                    <strong>Introduction to Programming in C (IIT Kharagpur)</strong>
-                                    <span className="cert-sub">NPTEL Verified</span>
-                                </div>
-                                <a
-                                    href="/assets/Documents/Introduction to Programming in C.pdf"
-                                    download="Koushik_NPTEL_C_Programming.pdf"
-                                    className="cert-download-link"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    title="Download Certificate"
-                                >
-                                    <FaDownload /> PDF
-                                </a>
-                            </li>
-                            <li>
-                                <div>
-                                    <strong>Introduction to Java Programming (NPTEL)</strong>
-                                    <span className="cert-sub">Coursework Completed</span>
-                                </div>
-                                <span className="cert-completed-tag">Verified</span>
-                            </li>
-                            <li>
-                                <div>
-                                    <strong>The Joy of Computing Using Python (NPTEL)</strong>
-                                    <span className="cert-sub">Coursework Completed</span>
-                                </div>
-                                <span className="cert-completed-tag">Verified</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+                            ) : (
+                                <span className="ab-ledger-done">Verified</span>
+                            )}
+                        </Reveal>
+                    ))}
+                </ul>
             </section>
+
+            {/* ============ CLOSING ============ */}
+            <Reveal as="section" className="ab-outro">
+                <p className="ab-outro-words" aria-label="Building. Learning. Breaking. Fixing. Repeating.">
+                    <span>Building.</span>
+                    <span>Learning.</span>
+                    <span>Breaking.</span>
+                    <span>Fixing.</span>
+                    <span className="ab-outline">Repeating.</span>
+                </p>
+                <div className="ab-outro-side">
+                    <p>
+                        Have something that needs a model, an API and an interface?{' '}
+                        <Link to="/contact" className="ab-talk-link">
+                            Let&rsquo;s talk <FaArrowUpRightFromSquare aria-hidden="true" size={12} />
+                        </Link>.
+                    </p>
+                    <div className="ab-cta">
+                        <a href="https://github.com/devv-koushik" target="_blank" rel="noreferrer" className="ab-btn ab-btn-solid">
+                            <FaGithub aria-hidden="true" /> View GitHub
+                        </a>
+                        <a href="/assets/My_CV.pdf" download="Koushik_Bhowmick_CV.pdf" className="ab-btn ab-btn-ghost">
+                            <FaDownload aria-hidden="true" /> Download CV
+                        </a>
+                    </div>
+                </div>
+            </Reveal>
         </div>
     );
 };
