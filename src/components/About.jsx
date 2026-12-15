@@ -301,7 +301,7 @@ const About = () => {
                         <span className="ab-code-tab">about.ts</span>
                     </div>
                     <pre className="ab-code-body"><code>
-                        <span className="ab-ln"><span className="c">// who, in 9 lines</span></span>
+                        <span className="ab-ln"><span className="c">{'// who, in 9 lines'}</span></span>
                         <span className="ab-ln"><span className="k">const</span> koushik = {'{'}</span>
                         <span className="ab-ln">  <span className="p">role</span>: <span className="s">&quot;Full-Stack &amp; AI Developer&quot;</span>,</span>
                         <span className="ab-ln">  <span className="p">base</span>: <span className="s">&quot;Kolkata, India&quot;</span>,</span>
