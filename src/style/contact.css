@@ -102,6 +102,8 @@
     font-size: 1.1em;
     color: #fff;
     font-family: 'Source Code Pro', monospace;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 #emailHelp {
@@ -406,7 +408,7 @@
     }
 
     .container .contactInfo {
-        padding: 60px 0px;
+        padding: 10px 0;
     }
 
     .container .contactInfo,
@@ -415,7 +417,7 @@
     }
 
     .container .contactForm {
-        padding: 20px;
+        padding: 30px 28px;
         border-width: 8px;
     }
 
@@ -457,17 +459,24 @@
         overflow-x: hidden;
     }
 
+    .toast {
+        min-width: 0;
+        width: calc(100vw - 32px);
+        margin-left: 0;
+        left: 16px;
+    }
+
     .contact {
         padding: 15px 10px;
         overflow-y: auto;
     }
 
-    .contact .content h2 {
-        font-size: 1.5em;
+    .container .contactForm {
+        padding: 26px 22px;
     }
 
-    .container .contactForm {
-        padding: 15px;
+    .contact .content h2 {
+        font-size: 1.5em;
     }
 
     .container .contactForm form h2 {
@@ -552,6 +561,7 @@
 }
 
 .captcha-canvas {
+    height: auto;
     border-radius: 8px;
     background: #181b20;
     border: 1.5px solid rgba(183, 75, 75, 0.45);

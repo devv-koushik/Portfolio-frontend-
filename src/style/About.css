@@ -54,12 +54,12 @@
   --ab-muted:  #4a515b;
   --ab-dim:    #646b75;
   --ab-line:   rgba(31, 36, 41, 0.18);
-  --ab-accent: #b74b4b;
-  --ab-ink:    #9e3939;
-  --ab-soft:   rgba(31, 36, 41, 0.045);
-  --ab-glow:   rgba(183, 75, 75, 0.14);
-  --ab-code-bg:  #e8e2d5;
-  --ab-code-bar: #ddd6c7;
+  --ab-accent: #c23a45;
+  --ab-ink:    #a32f3b;
+  --ab-soft:   rgba(255, 255, 255, 0.55);
+  --ab-glow:   rgba(194, 58, 69, 0.2);
+  --ab-code-bg:  #fbf7ef;
+  --ab-code-bar: #efe6d7;
   --ab-k: #7c3aed; --ab-s: #047857; --ab-p: #0369a1; --ab-c: #646b75; --ab-n: #b45309;
 }
 
@@ -714,6 +714,40 @@
   .ab-cta { flex-wrap: wrap; width: 100%; }
   .ab-cta .ab-btn { flex: 1 1 160px; }
 }
+
+/* ---------- Light mode extras: depth, gradient buttons, coloured shadows ---------- */
+[data-theme="light"] .ab-btn-solid {
+  background: linear-gradient(135deg, #d4454f, #b8323d);
+  border-color: #b8323d;
+  box-shadow: 0 10px 24px -10px rgba(194, 58, 69, 0.6);
+}
+[data-theme="light"] .ab-btn-ghost {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: rgba(31, 36, 41, 0.16);
+}
+[data-theme="light"] .ab-code {
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 30px 60px -28px rgba(194, 58, 69, 0.4), 0 8px 24px -12px rgba(120, 80, 60, 0.25);
+}
+[data-theme="light"] .ab-status {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 22px -12px rgba(120, 80, 60, 0.35);
+}
+[data-theme="light"] .ab-hero-grid { opacity: 0.5; }
+[data-theme="light"] .ab-tl-dot {
+  background: #ffffff;
+  box-shadow: 0 0 0 6px rgba(194, 58, 69, 0.14), 0 8px 18px -8px rgba(194, 58, 69, 0.5);
+}
+[data-theme="light"] .ab-stats > div:nth-child(odd) b {
+  background: linear-gradient(135deg, #d4454f, #f59e0b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+[data-theme="light"] .ab-proj-head:hover { background: rgba(255, 255, 255, 0.55); }
 
 /* Motion safety */
 @media (prefers-reduced-motion: reduce) {

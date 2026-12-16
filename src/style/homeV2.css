@@ -37,12 +37,12 @@
   --hm-muted:  #4a515b;
   --hm-dim:    #646b75;
   --hm-line:   rgba(31, 36, 41, 0.18);
-  --hm-accent: #b74b4b;
-  --hm-ink:    #9e3939;
-  --hm-glass:  rgba(255, 255, 255, 0.58);
-  --hm-glass-line: rgba(31, 36, 41, 0.12);
-  --hm-glow:   rgba(183, 75, 75, 0.2);
-  --hm-shadow: 0 28px 60px -30px rgba(90, 70, 60, 0.45);
+  --hm-accent: #c23a45;
+  --hm-ink:    #a32f3b;
+  --hm-glass:  rgba(255, 255, 255, 0.62);
+  --hm-glass-line: rgba(255, 255, 255, 0.9);
+  --hm-glow:   rgba(194, 58, 69, 0.22);
+  --hm-shadow: 0 30px 60px -28px rgba(150, 80, 70, 0.5);
 }
 
 .hm *, .hm *::before, .hm *::after { box-sizing: border-box; }
@@ -419,8 +419,57 @@
   .hm-btn { padding: 0 22px; }
 }
 
+/* =====================================================
+   MOBILE AMBIENT SHAPES
+   The Matter.js canvas is switched off on phones (performance), so a light
+   CSS-only set of drifting shapes keeps the same vibe behind the content.
+   ===================================================== */
+.hm { --hm-sh1: rgba(230, 57, 70, 0.14); --hm-sh2: rgba(56, 189, 248, 0.1); --hm-sh3: rgba(255, 255, 255, 0.06); --hm-sh4: rgba(167, 139, 250, 0.12); }
+[data-theme="light"] .hm { --hm-sh1: rgba(244, 114, 128, 0.34); --hm-sh2: rgba(56, 189, 248, 0.32); --hm-sh3: rgba(251, 191, 36, 0.34); --hm-sh4: rgba(167, 139, 250, 0.32); }
+
+.hm-shapes { display: none; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.hm-shape {
+  position: absolute;
+  animation: hm-drift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.hm-shape.s1 { top: 7%;  left: -14%; width: 170px; height: 170px; border-radius: 50%; background: var(--hm-sh1); --dx: 40px; --dy: 30px; }
+.hm-shape.s2 { top: 24%; right: -12%; width: 140px; height: 140px; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: var(--hm-sh2); --r: 12deg; --dx: -30px; --dy: 40px; animation-duration: 19s; }
+.hm-shape.s3 { top: 48%; left: 6%;  width: 96px;  height: 96px;  border-radius: 26px; background: var(--hm-sh3); --r: 20deg; --dx: 26px; --dy: -34px; animation-duration: 14s; }
+.hm-shape.s4 { top: 62%; right: -8%; width: 190px; height: 190px; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: var(--hm-sh4); --dx: -36px; --dy: -22px; animation-duration: 21s; }
+.hm-shape.s5 { top: 82%; left: -6%; width: 120px; height: 120px; border-radius: 50%; background: var(--hm-sh2); --dx: 30px; --dy: -20px; animation-duration: 17s; }
+.hm-shape.s6 { top: 38%; left: 52%; width: 64px;  height: 64px;  clip-path: polygon(50% 0, 100% 100%, 0 100%); background: var(--hm-sh1); --r: -18deg; --dx: -20px; --dy: 28px; animation-duration: 13s; }
+@keyframes hm-drift {
+  from { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); }
+  to   { transform: translate3d(var(--dx, 20px), var(--dy, -30px), 0) rotate(calc(var(--r, 0deg) + 24deg)); }
+}
+@media (max-width: 768px) { .hm-shapes { display: block; } }
+
+/* ---------- Light mode extras ---------- */
+[data-theme="light"] .hm-btn-solid {
+  background: linear-gradient(135deg, #d4454f, #b8323d);
+  border-color: #b8323d;
+  box-shadow: 0 12px 26px -10px rgba(194, 58, 69, 0.6);
+}
+[data-theme="light"] .hm-btn-ghost { border-color: rgba(31, 36, 41, 0.14); }
+[data-theme="light"] .hm-status,
+[data-theme="light"] .hm-float,
+[data-theme="light"] .hm-socials a { box-shadow: 0 10px 24px -12px rgba(120, 80, 60, 0.4); }
+[data-theme="light"] .hm-photo { box-shadow: var(--hm-shadow), 0 0 0 2px var(--hm-accent); }
+[data-theme="light"] .hm-stats > div:nth-child(odd) b {
+  background: linear-gradient(135deg, #d4454f, #f59e0b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+[data-theme="light"] .hm-work { border-color: rgba(255, 255, 255, 0.9); border-top-color: var(--accent); box-shadow: 0 20px 44px -26px rgba(120, 80, 60, 0.45); }
+[data-theme="light"] .hm-work:hover { box-shadow: 0 30px 56px -24px rgba(194, 58, 69, 0.45); }
+[data-theme="light"] .hm-tags li { background: rgba(31, 36, 41, 0.07); }
+[data-theme="light"] .hm-ticker { background: rgba(255, 255, 255, 0.4); }
+
 /* Motion safety */
 @media (prefers-reduced-motion: reduce) {
+  .hm-shape { animation: none; }
   .hm-ticker-track, .hm-pulse::after,
   .hm-hint svg, .hm-scroll svg { animation: none; }
   .hm-work, .hm-btn, .hm-socials a { transition: none; }

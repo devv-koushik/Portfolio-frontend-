@@ -210,6 +210,18 @@ const Home = () => {
             {/* Physics playground (fixed, behind everything). Unchanged. */}
             {!isMobile && <MatterCanvas />}
 
+            {/* Phones: Matter canvas is off for performance, so show light CSS-only drifting shapes instead */}
+            {isMobile && (
+                <div className="hm-shapes" aria-hidden="true">
+                    <span className="hm-shape s1" />
+                    <span className="hm-shape s2" />
+                    <span className="hm-shape s3" />
+                    <span className="hm-shape s4" />
+                    <span className="hm-shape s5" />
+                    <span className="hm-shape s6" />
+                </div>
+            )}
+
             {/* ============ HERO ============ */}
             <section className="hm-hero">
                 <div className="hm-hero-inner">

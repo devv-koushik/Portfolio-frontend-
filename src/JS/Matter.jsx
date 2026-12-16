@@ -81,13 +81,14 @@ const MatterCanvas = () => {
 
     World.add(world, attractiveBody);
 
+    // Light-mode palette: richer, more saturated tints so shapes stay visible on ivory
     const pastelPalettes = [
-      'rgba(186, 230, 253, 0.48)', // pastel sky blue
-      'rgba(191, 219, 254, 0.48)', // pastel light blue
-      'rgba(167, 243, 208, 0.48)', // pastel mint green
-      'rgba(187, 247, 208, 0.45)', // pastel pale green
-      'rgba(254, 226, 226, 0.38)', // soft blush
-      'rgba(243, 232, 255, 0.40)', // soft lavender
+      'rgba(56, 189, 248, 0.42)',   // sky
+      'rgba(129, 140, 248, 0.40)',  // indigo
+      'rgba(52, 211, 153, 0.40)',   // mint
+      'rgba(251, 191, 36, 0.42)',   // amber
+      'rgba(244, 114, 128, 0.42)',  // coral
+      'rgba(192, 132, 252, 0.40)',  // lavender
     ];
 
     for (let i = 0; i < 30; i++) {

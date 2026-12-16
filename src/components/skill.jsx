@@ -83,34 +83,67 @@ export default function Skills() {
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    if (!stage) return undefined;
     const circles = Array.from(stage.querySelectorAll(".skill-circle"));
-    const rect = stage.getBoundingClientRect();
-    const placed = [];
 
-    const isOverlapping = (x, y, size) =>
-      placed.some((p) => {
-        const dx = p.x - x;
-        const dy = p.y - y;
-        return Math.sqrt(dx * dx + dy * dy) < p.size / 2 + size / 2 + 15;
+    // Lay the orbs out inside the stage. On wide screens: random, non-overlapping.
+    // On phones: a jittered grid (guaranteed no overlap, always fits).
+    const place = () => {
+      // clientWidth/Height ignore the entry scale animation (getBoundingClientRect did not)
+      const W = stage.clientWidth;
+      const H = stage.clientHeight;
+      const small = W < 600;
+
+      if (small) {
+        const size = circles[0] ? circles[0].offsetWidth : 60;
+        const gap = 8;
+        const cols = Math.max(2, Math.floor(W / (size + gap)));
+        const rows = Math.ceil(circles.length / cols);
+        const cellW = W / cols;
+        const cellH = H / rows;
+        const order = [...circles].sort(() => Math.random() - 0.5);
+        order.forEach((circle, i) => {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const jx = Math.max(0, cellW - size) * 0.5 * (Math.random() - 0.5);
+          const jy = Math.max(0, cellH - size) * 0.5 * (Math.random() - 0.5);
+          circle.style.left = `${col * cellW + (cellW - size) / 2 + jx}px`;
+          circle.style.top = `${row * cellH + (cellH - size) / 2 + jy}px`;
+        });
+        return;
+      }
+
+      const placed = [];
+      const isOverlapping = (x, y, size) =>
+        placed.some((p) => {
+          const dx = p.x - x;
+          const dy = p.y - y;
+          return Math.sqrt(dx * dx + dy * dy) < p.size / 2 + size / 2 + 15;
+        });
+
+      circles.forEach((circle) => {
+        const size = circle.offsetWidth;
+        let x, y, tries = 0;
+        do {
+          x = Math.random() * (W - size - 20);
+          y = Math.random() * (H - size - 20);
+          tries++;
+        } while (isOverlapping(x, y, size) && tries < 150);
+
+        placed.push({ x, y, size });
+        circle.style.left = `${Math.max(10, x)}px`;
+        circle.style.top = `${Math.max(10, y)}px`;
       });
+    };
 
-    circles.forEach((circle) => {
-      const size = circle.offsetWidth;
-      let x, y, tries = 0;
-      do {
-        x = Math.random() * (rect.width - size - 20);
-        y = Math.random() * (rect.height - size - 20);
-        tries++;
-      } while (isOverlapping(x, y, size) && tries < 150);
+    place();
 
-      placed.push({ x, y, size });
-      circle.style.left = `${Math.max(10, x)}px`;
-      circle.style.top = `${Math.max(10, y)}px`;
-
-      const dx = (Math.random() - 0.5) * 80;
-      const dy = (Math.random() - 0.5) * 80;
-      circle.animate(
+    // Gentle floating (smaller drift on phones so orbs never collide or leave the stage)
+    const amp = stage.clientWidth < 600 ? 14 : 80;
+    const anims = circles.map((circle) => {
+      const dx = (Math.random() - 0.5) * amp;
+      const dy = (Math.random() - 0.5) * amp;
+      return circle.animate(
         [{ transform: "translate(0, 0)" }, { transform: `translate(${dx}px, ${dy}px)` }],
         {
           duration: 4500 + Math.random() * 2000,
@@ -120,6 +153,26 @@ export default function Skills() {
         }
       );
     });
+
+    // Re-layout when the viewport width changes (e.g. phone rotated)
+    let lastW = stage.clientWidth;
+    let timer;
+    const onResize = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (Math.abs(stage.clientWidth - lastW) > 40) {
+          lastW = stage.clientWidth;
+          place();
+        }
+      }, 200);
+    };
+    window.addEventListener("resize", onResize);
+
+    return () => {
+      window.removeEventListener("resize", onResize);
+      clearTimeout(timer);
+      anims.forEach((a) => a.cancel());
+    };
   }, []);
 
   return (

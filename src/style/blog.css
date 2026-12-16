@@ -70,12 +70,12 @@ body {
   --bl-dim:    #646b75;
   --bl-line:   rgba(31, 36, 41, 0.18);
   --bl-rule:   #1f2429;
-  --bl-accent: #b74b4b;
-  --bl-ink:    #9e3939;
-  --bl-soft:   rgba(31, 36, 41, 0.05);
-  --bl-panel:  #ebe5d8;
-  --bl-field:  rgba(255, 255, 255, 0.65);
-  --bl-glow:   rgba(183, 75, 75, 0.18);
+  --bl-accent: #c23a45;
+  --bl-ink:    #a32f3b;
+  --bl-soft:   rgba(255, 255, 255, 0.55);
+  --bl-panel:  rgba(255, 255, 255, 0.62);
+  --bl-field:  rgba(255, 255, 255, 0.8);
+  --bl-glow:   rgba(194, 58, 69, 0.2);
   --bl-reader-bg: #f6f2ea;
   --bl-media-a: #ddd6c7;
   --bl-media-b: #e8d3cc;
@@ -747,6 +747,40 @@ body {
   .bl-item-img { aspect-ratio: 16 / 9; }
   .bl-form-row { grid-template-columns: 1fr; }
   .bl-footer { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- Light mode extras: depth + glass ---------- */
+[data-theme="light"] .bl-letters {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-top: 4px solid var(--bl-rule);
+  box-shadow: 0 30px 60px -34px rgba(150, 90, 70, 0.45);
+}
+[data-theme="light"] .bl-submit {
+  background: linear-gradient(135deg, #d4454f, #b8323d);
+  box-shadow: 0 10px 24px -10px rgba(194, 58, 69, 0.6);
+}
+[data-theme="light"] .bl-section-btn.is-active {
+  background: linear-gradient(135deg, #d4454f, #b8323d);
+  box-shadow: 0 8px 18px -8px rgba(194, 58, 69, 0.6);
+}
+[data-theme="light"] .bl-cover {
+  box-shadow: 0 34px 64px -30px rgba(120, 60, 60, 0.55);
+}
+[data-theme="light"] .bl-like {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(31, 36, 41, 0.14);
+}
+[data-theme="light"] .bl-next {
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 14px 30px -18px rgba(120, 80, 60, 0.4);
+}
+[data-theme="light"] .bl-reader {
+  background:
+    radial-gradient(700px 480px at 90% -10%, rgba(230, 90, 100, 0.14), transparent 62%),
+    radial-gradient(600px 460px at -8% 40%, rgba(56, 189, 248, 0.15), transparent 62%),
+    #f6f2ea;
 }
 
 /* Motion safety */

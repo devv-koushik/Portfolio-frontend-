@@ -158,6 +158,7 @@
     .resume-modal-content {
         width: 96vw;
         height: 92vh;
+        height: 92dvh;
     }
     .resume-action-btn span {
         display: none;

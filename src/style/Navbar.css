@@ -345,4 +345,68 @@
         font-size: 0.95rem;
         font-weight: 500;
     }
+
+    /* Landscape phones: let the drawer scroll instead of running off-screen */
+    .mobile-nav-drawer {
+        max-height: calc(100vh - 90px);
+        max-height: calc(100dvh - 90px);
+        overflow-y: auto;
+    }
+
+    .mobile-nav-item {
+        min-height: 44px;
+    }
+}
+
+/* Small phones (<= 400px): keep brand + toggle + menu on one line */
+@media (max-width: 400px) {
+    .nav-outer-container {
+        padding: 0 10px;
+    }
+
+    .nav-pill-bar {
+        padding: 5px 8px 5px 14px;
+    }
+
+    .nav-brand {
+        font-size: 0.98rem;
+        letter-spacing: 0.06rem;
+    }
+
+    .logo-sign {
+        font-size: 1rem;
+        margin: 0 1px;
+    }
+
+    .brand-name {
+        margin: 0 1px;
+    }
+
+    .mobile-header-actions {
+        gap: 2px;
+    }
+
+    .mobile-quick-toggle {
+        width: 54px;
+        height: 28px;
+    }
+
+    .mobile-quick-toggle .theme-pill-slider {
+        width: 22px;
+        height: 22px;
+    }
+
+    .mobile-quick-toggle.dark .theme-pill-slider {
+        transform: translateX(26px);
+    }
+
+    .mobile-quick-toggle .theme-pill-icon {
+        width: 22px;
+        height: 22px;
+    }
+
+    .mobile-nav-drawer {
+        top: 66px;
+        width: calc(100% - 20px);
+    }
 }
