@@ -410,3 +410,278 @@
         width: calc(100% - 20px);
     }
 }
+
+/* ==========================================================================
+   NAVBAR v2: smart hide, spotlight, ghost-hover capsule, progress line,
+   "Let's talk" CTA, focus rings, upgraded mobile drawer
+   ========================================================================== */
+
+.nav-outer-container {
+    transition: top 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hidden while scrolling down; returns on scroll up or keyboard focus */
+.nav-outer-container.is-hidden {
+    transform: translateY(-150%);
+}
+
+.nav-outer-container.is-hidden:focus-within {
+    transform: none;
+}
+
+.nav-pill-bar {
+    position: relative;
+}
+
+/* Cursor spotlight inside the pill */
+.nav-spot {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.1), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.nav-pill-bar:hover .nav-spot {
+    opacity: 1;
+}
+
+/* Scroll progress line along the bottom edge */
+.nav-progress {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #e63946, #f59e0b);
+    transform-origin: left center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.nav-outer-container.scrolled .nav-progress {
+    opacity: 1;
+}
+
+/* Ghost capsule that follows hover / focus */
+.capsule-hover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.nav-item-ico {
+    display: inline-flex;
+    margin-right: 8px;
+    font-size: 1rem;
+}
+
+/* Brand: the angle brackets open up on hover */
+.logo-sign {
+    display: inline-block;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-brand:hover .logo-sign:first-child {
+    transform: translateX(-4px);
+}
+
+.nav-brand:hover .logo-sign:last-child {
+    transform: translateX(4px);
+}
+
+/* Theme icon spins in when it becomes active */
+.theme-pill-icon svg {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-pill-icon.active svg {
+    transform: rotate(360deg);
+}
+
+/* Keyboard focus rings (previously suppressed) */
+.nav-brand:focus-visible,
+.nav-capsule-item:focus-visible,
+.theme-switcher-pill:focus-visible,
+.mobile-nav-toggle:focus-visible,
+.mobile-nav-item:focus-visible,
+.mobile-socials a:focus-visible {
+    outline: 2px solid #e63946;
+    outline-offset: 3px;
+}
+
+/* Mobile-only parts are hidden on desktop */
+.nav-backdrop,
+.mobile-drawer-extra {
+    display: none;
+}
+
+/* Medium widths: hide extras so the pill never overflows */
+@media (max-width: 1100px) {
+    .nav-item-ico {
+        display: none;
+    }
+}
+
+/* Mobile drawer upgrade */
+@media (max-width: 820px) {
+    .nav-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 6, 10, 0.5);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        z-index: 998;
+    }
+
+    .nav-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .mobile-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-align: left;
+        padding: 10px 14px;
+    }
+
+    .mobile-nav-ico {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.07);
+        font-size: 1.1rem;
+        flex: none;
+    }
+
+    .mobile-nav-item.active .mobile-nav-ico {
+        background: rgba(0, 0, 0, 0.1);
+    }
+
+    .mobile-nav-label {
+        flex: 1;
+    }
+
+    .mobile-nav-arrow {
+        opacity: 0.5;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .mobile-nav-item:hover .mobile-nav-arrow {
+        transform: translateX(3px);
+        opacity: 1;
+    }
+
+    /* Staggered entrance */
+    .mobile-nav-drawer.open .mobile-nav-item {
+        animation: nav-item-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation-delay: calc(var(--i, 0) * 60ms + 80ms);
+    }
+
+    .mobile-drawer-extra {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 12px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .mobile-socials {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .mobile-socials a {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 50%;
+        color: #E5E4D1;
+        font-size: 1.2rem;
+        transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .mobile-socials a:hover {
+        background: #e63946;
+        border-color: #e63946;
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+}
+
+@keyframes nav-item-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ---------- Light mode for the new parts ---------- */
+[data-theme="light"] .nav-spot {
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(194, 58, 69, 0.12), transparent 65%);
+}
+
+[data-theme="light"] .capsule-hover {
+    background: rgba(31, 36, 41, 0.08);
+}
+
+[data-theme="light"] .nav-backdrop {
+    background: rgba(60, 40, 35, 0.35);
+}
+
+[data-theme="light"] .mobile-nav-ico {
+    background: rgba(31, 36, 41, 0.06);
+}
+
+[data-theme="light"] .mobile-nav-item.active .mobile-nav-ico {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+[data-theme="light"] .mobile-drawer-extra {
+    border-top-color: rgba(31, 36, 41, 0.12);
+}
+
+[data-theme="light"] .mobile-socials a {
+    border-color: rgba(31, 36, 41, 0.16);
+    color: #1f2429;
+}
+
+[data-theme="light"] .nav-progress {
+    background: linear-gradient(90deg, #c23a45, #f59e0b);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-outer-container,
+    .logo-sign,
+    .theme-pill-icon svg {
+        transition: none;
+    }
+
+    .mobile-nav-drawer.open .mobile-nav-item {
+        animation: none;
+    }
+}

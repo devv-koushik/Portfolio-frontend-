@@ -1,16 +1,20 @@
 // frontend/src/components/Navbar.jsx
 
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
-import { motion, useAnimationControls } from 'framer-motion';
-import { IoMenu, IoClose, IoSunny, IoMoon } from 'react-icons/io5';
+import { motion, useAnimationControls, useScroll, useSpring } from 'framer-motion';
+import {
+    IoMenu, IoClose, IoSunny, IoMoon, IoArrowForward,
+    IoHomeOutline, IoPersonOutline, IoFlashOutline, IoBookOutline,
+    IoLogoGithub, IoLogoLinkedin, IoLogoInstagram,
+} from 'react-icons/io5';
 import { NavLink, useLocation } from 'react-router-dom';
 import '../style/Navbar.css';
 
 const navItems = [
-    { path: '/', label: 'Home' },
-    { path: '/about', label: 'About Me' },
-    { path: '/skills', label: 'Skills' },
-    { path: '/blogs', label: 'Blogs' },
+    { path: '/', label: 'Home', icon: <IoHomeOutline /> },
+    { path: '/about', label: 'About Me', icon: <IoPersonOutline /> },
+    { path: '/skills', label: 'Skills', icon: <IoFlashOutline /> },
+    { path: '/blogs', label: 'Blogs', icon: <IoBookOutline /> },
 ];
 
 const Navbar = () => {
@@ -183,11 +187,35 @@ const Navbar = () => {
         };
     }, [snapIndicatorToActive]);
 
-    // Scroll effect (passive listener without re-binding on state changes)
+    // Smart navbar: hides while scrolling down, returns on scroll up (or near the top)
+    const [hidden, setHidden] = useState(false);
+    const lastYRef = useRef(0);
+    const menuOpenRef = useRef(false);
+
+    useEffect(() => {
+        menuOpenRef.current = isMenuOpen;
+    }, [isMenuOpen]);
+
+    useEffect(() => {
+        setHidden(false);
+    }, [location.pathname]);
+
     useEffect(() => {
         const handleScroll = () => {
-            const isScrolled = window.scrollY > 20;
+            const y = window.scrollY;
+            const delta = y - lastYRef.current;
+
+            const isScrolled = y > 20;
             setScrolled((prev) => (prev !== isScrolled ? isScrolled : prev));
+
+            if (y < 120 || menuOpenRef.current) {
+                setHidden(false);
+            } else if (delta > 8) {
+                setHidden(true);
+            } else if (delta < -8) {
+                setHidden(false);
+            }
+            lastYRef.current = y;
         };
 
         window.addEventListener('scroll', handleScroll, { passive: true });
@@ -195,6 +223,33 @@ const Navbar = () => {
             window.removeEventListener('scroll', handleScroll);
         };
     }, []);
+
+    // Esc closes the mobile menu
+    useEffect(() => {
+        if (!isMenuOpen) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') setIsMenuOpen(false); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [isMenuOpen]);
+
+    // Page scroll progress (thin line along the bottom of the pill)
+    const { scrollYProgress } = useScroll();
+    const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
+
+    // Cursor spotlight inside the pill
+    const handleSpot = (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+
+    // Ghost capsule that follows the hovered / focused link
+    const [hover, setHover] = useState(null);
+    const hoverItem = (e) => {
+        const el = e.currentTarget;
+        setHover({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight });
+    };
+    const clearHover = () => setHover(null);
 
     const toggleMenu = () => {
         setIsMenuOpen((prev) => !prev);
@@ -211,8 +266,9 @@ const Navbar = () => {
     };
 
     return (
-        <header className={`nav-outer-container ${scrolled ? 'scrolled' : ''}`}>
-            <div className="nav-pill-bar">
+        <header className={`nav-outer-container ${scrolled ? 'scrolled' : ''} ${hidden && !isMenuOpen ? 'is-hidden' : ''}`}>
+            <div className="nav-pill-bar" onMouseMove={handleSpot}>
+                <span className="nav-spot" aria-hidden="true" />
                 {/* Brand / Logo */}
                 <NavLink to="/" className="nav-brand" onClick={closeMenu}>
                     <span className="logo-sign">&lt;</span>
@@ -221,7 +277,17 @@ const Navbar = () => {
                 </NavLink>
 
                 {/* Desktop Center Pill Links Container */}
-                <nav className="nav-center-capsule" ref={capsuleWrapperRef}>
+                <nav className="nav-center-capsule" ref={capsuleWrapperRef} onMouseLeave={clearHover} aria-label="Primary">
+                    {/* Ghost capsule that follows the cursor / keyboard focus */}
+                    <motion.span
+                        className="capsule-hover"
+                        aria-hidden="true"
+                        initial={{ opacity: 0, x: 0, y: 0, width: 0, height: 0 }}
+                        animate={hover
+                            ? { opacity: 1, x: hover.left, y: hover.top, width: hover.width, height: hover.height }
+                            : { opacity: 0 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 34, opacity: { duration: 0.15 } }}
+                    />
                     {/* The Sliding Rubber Capsule Pill */}
                     <motion.div
                         ref={indicatorRef}
@@ -238,7 +304,11 @@ const Navbar = () => {
                             ref={(el) => (itemRefs.current[item.path] = el)}
                             className={({ isActive }) => `nav-capsule-item ${isActive ? 'active' : ''}`}
                             onClick={closeMenu}
+                            onMouseEnter={hoverItem}
+                            onFocus={hoverItem}
+                            onBlur={clearHover}
                         >
+                            <span className="nav-item-ico" aria-hidden="true">{item.icon}</span>
                             {item.label}
                         </NavLink>
                     ))}
@@ -286,24 +356,39 @@ const Navbar = () => {
                         className="mobile-nav-toggle"
                         onClick={toggleMenu}
                         aria-label={isMenuOpen ? 'Close navigation' : 'Open navigation'}
+                        aria-expanded={isMenuOpen}
+                        aria-controls="mobile-nav-drawer"
                     >
                         {isMenuOpen ? <IoClose size={28} /> : <IoMenu size={28} />}
                     </button>
                 </div>
+
+                {/* Scroll progress line */}
+                <motion.span className="nav-progress" style={{ scaleX: progress }} aria-hidden="true" />
             </div>
 
+            {/* Backdrop (mobile menu): click to close */}
+            <div
+                className={`nav-backdrop ${isMenuOpen ? 'open' : ''}`}
+                onClick={closeMenu}
+                aria-hidden="true"
+            />
+
             {/* Mobile Drawer / Dropdown */}
-            <div className={`mobile-nav-drawer ${isMenuOpen ? 'open' : ''}`}>
+            <div id="mobile-nav-drawer" className={`mobile-nav-drawer ${isMenuOpen ? 'open' : ''}`}>
                 <div className="mobile-nav-inner">
-                    {navItems.map((item) => (
+                    {navItems.map((item, i) => (
                         <NavLink
                             key={item.path}
                             to={item.path}
                             end={item.path === '/'}
+                            style={{ '--i': i }}
                             className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
                             onClick={closeMenu}
                         >
-                            {item.label}
+                            <span className="mobile-nav-ico" aria-hidden="true">{item.icon}</span>
+                            <span className="mobile-nav-label">{item.label}</span>
+                            <IoArrowForward className="mobile-nav-arrow" aria-hidden="true" />
                         </NavLink>
                     ))}
                     <div className="mobile-drawer-theme">
@@ -322,6 +407,14 @@ const Navbar = () => {
                                 <IoMoon size={14} />
                             </span>
                         </button>
+                    </div>
+                </div>
+
+                <div className="mobile-drawer-extra">
+                    <div className="mobile-socials">
+                        <a href="https://github.com/devv-koushik" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><IoLogoGithub /></a>
+                        <a href="https://www.linkedin.com/in/koushik-bhowmick-a832a5319/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><IoLogoLinkedin /></a>
+                        <a href="https://www.instagram.com/koush__iik/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><IoLogoInstagram /></a>
                     </div>
                 </div>
             </div>
