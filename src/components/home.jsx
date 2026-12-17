@@ -226,11 +226,6 @@ const Home = () => {
             <section className="hm-hero">
                 <div className="hm-hero-inner">
                     <div className="hm-copy">
-                        <Reveal className="hm-status">
-                            <span className="hm-pulse" aria-hidden="true" />
-                            Open to Internships &amp; Freelance Opportunities
-                        </Reveal>
-
                         <Reveal delay={0.05} as="p" className="hm-hello">Hi, I&rsquo;m</Reveal>
 
                         <Reveal delay={0.1} as="h1" className="hm-name">
