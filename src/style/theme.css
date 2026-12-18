@@ -596,6 +596,10 @@
     color: #747b85;
 }
 
+[data-theme="light"] #emailHelp {
+    color: #5b6370;
+}
+
 [data-theme="light"] .container .contactForm form .inputBox input:focus~span,
 [data-theme="light"] .container .contactForm form .inputBox textarea:focus~span,
 [data-theme="light"] .container .contactForm form .inputBox input:valid~span,

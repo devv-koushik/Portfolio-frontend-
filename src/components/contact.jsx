@@ -1,11 +1,46 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { FaLinkedinIn, FaInstagram, FaFacebook, FaPaperPlane, FaCopy, FaCheck } from 'react-icons/fa';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import {
+    FaLinkedinIn, FaInstagram, FaFacebookF, FaGithub, FaPaperPlane, FaCopy, FaCheck,
+    FaRegUser, FaRegEnvelope, FaPhoneAlt, FaRegCommentDots, FaShieldAlt, FaArrowRight,
+} from 'react-icons/fa';
 import { FaXTwitter, FaLocationDot, FaPhoneVolume } from 'react-icons/fa6';
-import { MdEmail } from "react-icons/md";
-import { IoRefreshOutline } from "react-icons/io5";
+import { MdEmail } from 'react-icons/md';
+import { IoRefreshOutline } from 'react-icons/io5';
 import '../style/contact.css';
 
+const EMAIL = 'koushikbhowmick04@gmail.com';
+const PHONE_TEL = '+917003372615';
+const TOPICS = ['Project', 'Collaboration', 'Internship', 'Just saying hi'];
+
+const SOCIALS = [
+    { label: 'LinkedIn',  href: 'https://www.linkedin.com/in/koushik-bhowmick-a832a5319/', icon: <FaLinkedinIn />, brand: '#0a66c2' },
+    { label: 'GitHub',    href: 'https://github.com/devv-koushik',                          icon: <FaGithub />,     brand: '#6e40c9' },
+    { label: 'Instagram', href: 'https://www.instagram.com/koush__iik/',                    icon: <FaInstagram />,  brand: '#e1306c' },
+    { label: 'Facebook',  href: 'https://www.facebook.com/profile.php?id=61586566007159',   icon: <FaFacebookF />,  brand: '#1877f2' },
+    { label: 'X / Twitter', href: 'https://www.twitter.com/',                               icon: <FaXTwitter />,   brand: '#111111' },
+];
+
+const Reveal = ({ children, delay = 0, className = '', as = 'div', ...rest }) => {
+    const reduce = useReducedMotion();
+    const Tag = motion[as];
+    return (
+        <Tag
+            {...rest}
+            className={className}
+            initial={reduce ? false : { opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.65, delay, ease: [0.16, 1, 0.3, 1] }}
+        >
+            {children}
+        </Tag>
+    );
+};
+
 const Contact = () => {
+    const reduce = useReducedMotion();
+
     // State to manage form data
     const [formData, setFormData] = useState({
         name: '',
@@ -14,6 +49,7 @@ const Contact = () => {
         message: '',
         botCheck: ''
     });
+    const [topic, setTopic] = useState('');
 
     // CAPTCHA State
     const [captchaCode, setCaptchaCode] = useState('');
@@ -25,10 +61,27 @@ const Contact = () => {
     const [status, setStatus] = useState('');
     const [copiedEmail, setCopiedEmail] = useState(false);
 
-    const handleCopyEmail = () => {
-        navigator.clipboard.writeText('koushikbhowmick04@gmail.com');
-        setCopiedEmail(true);
-        setTimeout(() => setCopiedEmail(false), 2000);
+    // Live Kolkata time
+    const [time, setTime] = useState('');
+    useEffect(() => {
+        const tick = () => setTime(
+            new Date().toLocaleTimeString('en-US', {
+                timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true,
+            })
+        );
+        tick();
+        const id = setInterval(tick, 30000);
+        return () => clearInterval(id);
+    }, []);
+
+    const handleCopyEmail = async () => {
+        try {
+            await navigator.clipboard.writeText(EMAIL);
+            setCopiedEmail(true);
+            setTimeout(() => setCopiedEmail(false), 2000);
+        } catch (err) {
+            console.error('Could not copy email:', err);
+        }
     };
 
     // Draw CAPTCHA characters with distortion and noise onto canvas
@@ -42,12 +95,12 @@ const Contact = () => {
         const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
         // Background fill
-        ctx.fillStyle = isLight ? '#dfd8cb' : '#181b20';
+        ctx.fillStyle = isLight ? '#efe8dc' : '#181b20';
         ctx.fillRect(0, 0, width, height);
 
         // Noise lines
         for (let i = 0; i < 5; i++) {
-            ctx.strokeStyle = isLight ? 'rgba(183, 75, 75, 0.28)' : 'rgba(255, 255, 255, 0.16)';
+            ctx.strokeStyle = isLight ? 'rgba(194, 58, 69, 0.28)' : 'rgba(255, 255, 255, 0.16)';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(Math.random() * width, Math.random() * height);
@@ -68,8 +121,8 @@ const Contact = () => {
         }
 
         // Draw distorted characters
-        const darkColors = ['#b74b4b', '#e28743', '#e5e4d1', '#7ec8e3', '#f39c12'];
-        const lightColors = ['#b74b4b', '#1e2429', '#8b3232', '#4338ca', '#b45309'];
+        const darkColors = ['#ff6b76', '#e28743', '#e5e4d1', '#7ec8e3', '#f39c12'];
+        const lightColors = ['#c23a45', '#1e2429', '#8b3232', '#4338ca', '#b45309'];
         const colors = isLight ? lightColors : darkColors;
 
         const charWidth = (width - 24) / code.length;
@@ -147,19 +200,26 @@ const Contact = () => {
         setCaptchaError('');
         setStatus('submitting');
 
+        // The chosen topic (if any) is prefixed to the message so the backend schema stays unchanged
+        const payload = {
+            ...formData,
+            message: topic ? `[${topic}] ${formData.message}` : formData.message,
+        };
+
         try {
             const response = await fetch('https://portfolio-backend-mongo-g5n6.onrender.com/api/contacts', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(formData),
+                body: JSON.stringify(payload),
             });
 
             if (response.ok) {
                 console.log('Submission successful!');
                 setStatus('success');
                 setFormData({ name: '', email: '', phone: '', message: '', botCheck: '' });
+                setTopic('');
                 setCaptchaInput('');
                 generateCaptcha();
             } else {
@@ -172,140 +232,167 @@ const Contact = () => {
         }
     };
 
-    // Auto-hide success message after 2 seconds
-    useEffect(() => {
-        if (status === 'success' || status === 'error') {
-            const timer = setTimeout(() => {
-                setStatus('');
-            }, 2000);
-            return () => clearTimeout(timer); // cleanup
-        }
-    }, [status]);
+    const sending = status === 'submitting';
 
     return (
-        <>
-            <section className="contact" id="contact">
-                <div className="content">
-                    <h2>contact me</h2>
+        <section className="ct" id="contact">
+            <div className="ct-shell">
+                {/* ================= HEADING ================= */}
+                <Reveal className="ct-head">
+                    <span className="ct-eyebrow"><b>03</b> / Contact</span>
+                    <h2>Let&rsquo;s build something <em>together.</em></h2>
                     <p>
                         Feel free to reach out for collaborations, project discussions, or any
                         exciting opportunities.
                     </p>
-                </div>
-                <div className="container">
-                    {/* Contact Info Section */}
-                    <div className="contactInfo">
-                        {/* --- Address --- */}
-                        <>
-                            <div className="box">
-                                <div className="icon">
-                                    <b></b>
-                                    <i><FaLocationDot /></i>
+                </Reveal>
 
+                <div className="ct-grid">
+                    {/* ================= LEFT: info ================= */}
+                    <aside className="ct-side">
+                        <Reveal className="ct-avail">
+                            <span className="ct-pulse" aria-hidden="true" />
+                            <span>Available for internships &amp; freelance</span>
+                            <span className="ct-clock">{time ? `${time} IST` : ''}</span>
+                        </Reveal>
+
+                        <Reveal as="ul" delay={0.08} className="ct-methods">
+                            <li>
+                                <a className="ct-method" href={`mailto:${EMAIL}`}>
+                                    <span className="ct-method-ico"><MdEmail aria-hidden="true" /></span>
+                                    <span className="ct-method-text">
+                                        <small>Email</small>
+                                        <strong>{EMAIL}</strong>
+                                    </span>
+                                    <FaArrowRight className="ct-method-arrow" aria-hidden="true" />
+                                </a>
+                                <button
+                                    type="button"
+                                    className={`ct-copy ${copiedEmail ? 'is-copied' : ''}`}
+                                    onClick={handleCopyEmail}
+                                    aria-label="Copy email address"
+                                >
+                                    {copiedEmail ? <><FaCheck size={11} /> Copied</> : <><FaCopy size={11} /> Copy</>}
+                                </button>
+                            </li>
+                            <li>
+                                <a className="ct-method" href={`tel:${PHONE_TEL}`}>
+                                    <span className="ct-method-ico"><FaPhoneVolume aria-hidden="true" /></span>
+                                    <span className="ct-method-text">
+                                        <small>Phone</small>
+                                        <strong>+91 70033 72615</strong>
+                                    </span>
+                                    <FaArrowRight className="ct-method-arrow" aria-hidden="true" />
+                                </a>
+                            </li>
+                            <li>
+                                <div className="ct-method ct-method-static">
+                                    <span className="ct-method-ico"><FaLocationDot aria-hidden="true" /></span>
+                                    <span className="ct-method-text">
+                                        <small>Address</small>
+                                        <strong>Kolkata, India</strong>
+                                    </span>
                                 </div>
-                                <div className="text">
-                                    <h3>Address</h3>
-                                    <p>India , kolkata</p>
-                                </div>
-                            </div>
-                            <div className="box">
-                                <div className="icon">
-                                    <b></b>
-                                    <i><FaPhoneVolume /></i>
-                                </div>
-                                <div className="text">
-                                    <h3>Phone</h3>
-                                    <p>+917003372615</p>
-                                </div>
-                            </div>
-                            <div className="box email-box">
-                                <div className="icon">
-                                    <b></b>
-                                    <i><MdEmail /></i>
-                                </div>
-                                <div className="text">
-                                    <h3>Email</h3>
-                                    <div className="email-copy-row">
-                                        <a href="mailto:koushikbhowmick04@gmail.com" className="email-link">
-                                            koushikbhowmick04@gmail.com
-                                        </a>
-                                        <button
-                                            type="button"
-                                            className={`copy-email-btn ${copiedEmail ? 'copied' : ''}`}
-                                            onClick={handleCopyEmail}
-                                            title="Copy email to clipboard"
+                            </li>
+                        </Reveal>
+
+                        <Reveal delay={0.14} className="ct-social">
+                            <span className="ct-social-label">Find me online</span>
+                            <ul>
+                                {SOCIALS.map((s) => (
+                                    <li key={s.label}>
+                                        <a
+                                            href={s.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={s.label}
+                                            title={s.label}
+                                            style={{ '--b': s.brand }}
                                         >
-                                            {copiedEmail ? (
-                                                <>
-                                                    <FaCheck size={12} /> <span>Copied!</span>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <FaCopy size={12} /> <span>Copy</span>
-                                                </>
-                                            )}
+                                            {s.icon}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Reveal>
+                    </aside>
+
+                    {/* ================= RIGHT: form ================= */}
+                    <Reveal delay={0.1} className="ct-form-wrap" id="contactForm">
+                        <form onSubmit={handleSubmit} className="ct-form" noValidate={false}>
+                            <div className="ct-form-head">
+                                <h3>Get in touch</h3>
+                                <p>Fill this in and I&rsquo;ll get back to you.</p>
+                            </div>
+
+                            <fieldset className="ct-topics">
+                                <legend>What&rsquo;s this about? <em>(optional)</em></legend>
+                                <div className="ct-topic-row">
+                                    {TOPICS.map((t) => (
+                                        <button
+                                            key={t}
+                                            type="button"
+                                            className={`ct-topic ${topic === t ? 'is-active' : ''}`}
+                                            aria-pressed={topic === t}
+                                            onClick={() => setTopic(topic === t ? '' : t)}
+                                        >
+                                            {t}
                                         </button>
-                                    </div>
+                                    ))}
                                 </div>
-                            </div>
-                        </>
-
-                        {/* Social Links */}
-                        <h2 className="txt">connect with me</h2>
-                        <ul className="sci">
-                            <li><a href='https://www.facebook.com/profile.php?id=61586566007159'><FaFacebook size={24} color="#fff" /></a></li>
-                            <li><a href='https://www.twitter.com/'><FaXTwitter size={24} color="#fff" /></a></li>
-                            <li><a href='https://www.instagram.com/koush__iik/'><FaInstagram size={24} color="#fff" /></a></li>
-                            <li><a href='https://www.linkedin.com/in/koushik-bhowmick-a832a5319/' ><FaLinkedinIn size={24} color="#fff" /></a></li>
-                        </ul>
-
-
-                    </div>
-
-                    <div className="contactForm" id="contactForm">
-                        <form onSubmit={handleSubmit}>
-                            <h2>Get In Touch</h2>
-
-                            <div className="inputBox">
-                                <input id="name" name="name" required type="text"
-                                    value={formData.name} onChange={handleChange} />
-                                <span>Full Name</span>
-                            </div>
+                            </fieldset>
 
                             {/* Honeypot Field */}
                             <input type="text" name="botCheck" style={{ display: 'none' }} value={formData.botCheck} onChange={handleChange} tabIndex="-1" autoComplete="off" />
 
-                            <div className="inputBox">
-                                <input id="Email" name="email" required type="email"
-                                    value={formData.email} onChange={handleChange} />
-                                <span>Email</span>
-                                <div className="form-text" id="emailHelp">
-                                    We'll never share your email & phone with anyone else.
+                            <div className="ct-row">
+                                <div className="ct-field">
+                                    <input id="name" name="name" required type="text" placeholder=" " autoComplete="name"
+                                        value={formData.name} onChange={handleChange} />
+                                    <label htmlFor="name">Full name</label>
+                                    <FaRegUser className="ct-ico" aria-hidden="true" />
+                                    <FaCheck className="ct-ok" aria-hidden="true" />
+                                </div>
+                                <div className="ct-field">
+                                    <input id="Email" name="email" required type="email" placeholder=" " autoComplete="email"
+                                        value={formData.email} onChange={handleChange} />
+                                    <label htmlFor="Email">Email</label>
+                                    <FaRegEnvelope className="ct-ico" aria-hidden="true" />
+                                    <FaCheck className="ct-ok" aria-hidden="true" />
                                 </div>
                             </div>
-                            <div className="inputBox">
-                                <input id="phone" name="phone" type="tel"
+
+                            <div className="ct-field">
+                                <input id="phone" name="phone" type="tel" placeholder=" " autoComplete="tel"
                                     value={formData.phone} onChange={handleChange} />
-                                <span>Phone No. (Optional)</span>
+                                <label htmlFor="phone">Phone no. (optional)</label>
+                                <FaPhoneAlt className="ct-ico" aria-hidden="true" />
                             </div>
-                            <div className="inputBox" id="scroll">
-                                <textarea name="message" required
+                            <p className="ct-note" id="emailHelp">
+                                I&rsquo;ll never share your email &amp; phone with anyone else.
+                            </p>
+
+                            <div className="ct-field ct-field-area" id="scroll">
+                                <textarea id="message" name="message" required placeholder=" " rows="5"
                                     value={formData.message} onChange={handleChange} />
-                                <span>Type Your Message...</span>
+                                <label htmlFor="message">Type your message...</label>
+                                <FaRegCommentDots className="ct-ico" aria-hidden="true" />
+                                <span className="ct-count" aria-hidden="true">{formData.message.length}</span>
                             </div>
 
                             {/* Visual CAPTCHA Verification */}
-                            <div className="captcha-wrapper">
-                                <div className="captcha-preview-row">
+                            <div className="ct-captcha">
+                                <div className="ct-captcha-row">
                                     <canvas
                                         ref={captchaCanvasRef}
                                         width="160"
                                         height="42"
-                                        className="captcha-canvas"
+                                        className="ct-captcha-canvas"
+                                        aria-label="CAPTCHA image"
                                     />
                                     <button
                                         type="button"
-                                        className="captcha-refresh-btn"
+                                        className="ct-captcha-refresh"
                                         onClick={generateCaptcha}
                                         title="Get new CAPTCHA code"
                                         aria-label="Refresh CAPTCHA"
@@ -313,12 +400,13 @@ const Contact = () => {
                                         <IoRefreshOutline size={20} />
                                     </button>
                                 </div>
-                                <div className="inputBox captcha-input-box">
+                                <div className="ct-field ct-field-captcha">
                                     <input
                                         id="captchaInput"
                                         name="captchaInput"
                                         type="text"
                                         required
+                                        placeholder=" "
                                         autoComplete="off"
                                         value={captchaInput}
                                         onChange={(e) => {
@@ -326,33 +414,63 @@ const Contact = () => {
                                             if (captchaError) setCaptchaError('');
                                         }}
                                     />
-                                    <span>Enter CAPTCHA Code</span>
+                                    <label htmlFor="captchaInput">Enter CAPTCHA code</label>
+                                    <FaShieldAlt className="ct-ico" aria-hidden="true" />
                                 </div>
                                 {captchaError && (
-                                    <div className="captcha-error-text">{captchaError}</div>
+                                    <div className="ct-error-text" role="alert">{captchaError}</div>
                                 )}
                             </div>
 
-                            <div className="inputBox">
-                                <button className="send-btn" type="submit"
-                                    disabled={status === 'submitting'}>
-                                    <span className="btn-text">
-                                        <i><FaPaperPlane /></i>
-                                        {status === 'submitting' ? 'Sending...' : ' Send'}
-                                    </span>
-                                </button>
-                            </div>
-                            {status === 'success' && (
-                                <div className="status-message success">Message sent successfully!</div>
-                            )}
+                            <button className={`ct-send ${sending ? 'is-sending' : ''}`} type="submit" disabled={sending}>
+                                <span className="ct-send-ico"><FaPaperPlane aria-hidden="true" /></span>
+                                <span>{sending ? 'Sending...' : 'Send message'}</span>
+                            </button>
+
                             {status === 'error' && (
-                                <div className="status-message error">Failed to send message. Please try again.</div>
+                                <div className="ct-alert" role="alert">
+                                    Failed to send message. Please try again.
+                                </div>
                             )}
                         </form>
-                    </div>
+
+                        {/* Success state: stays until dismissed (the old message vanished after 2s) */}
+                        <AnimatePresence>
+                            {status === 'success' && (
+                                <motion.div
+                                    className="ct-success"
+                                    role="status"
+                                    initial={reduce ? false : { opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.3 }}
+                                >
+                                    <motion.svg className="ct-check" viewBox="0 0 52 52" aria-hidden="true">
+                                        <motion.circle
+                                            cx="26" cy="26" r="24" fill="none" strokeWidth="2.5"
+                                            initial={reduce ? false : { pathLength: 0 }}
+                                            animate={{ pathLength: 1 }}
+                                            transition={{ duration: 0.6, ease: 'easeOut' }}
+                                        />
+                                        <motion.path
+                                            d="M15 27l8 8 14-16" fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"
+                                            initial={reduce ? false : { pathLength: 0 }}
+                                            animate={{ pathLength: 1 }}
+                                            transition={{ duration: 0.45, delay: 0.5, ease: 'easeOut' }}
+                                        />
+                                    </motion.svg>
+                                    <h3>Message sent successfully!</h3>
+                                    <p>Thanks for reaching out. I&rsquo;ll get back to you soon.</p>
+                                    <button type="button" className="ct-again" onClick={() => setStatus('')}>
+                                        Send another message
+                                    </button>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </Reveal>
                 </div>
-            </section>
-        </>
+            </div>
+        </section>
     );
 };
 
