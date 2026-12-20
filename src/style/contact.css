@@ -4,8 +4,6 @@
    Prefix: .ct-
    ============================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-
 /* Global reset kept from the original file (other sections rely on it) */
 * {
     box-sizing: border-box;

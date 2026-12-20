@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useCallback, Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate, Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Helmet } from 'react-helmet-async';
+import { Analytics } from '@vercel/analytics/react';
 import Navbar from './components/Navbar';
 import Home from './components/home';
 import DeveloperTerminal from './components/DeveloperTerminal';
 import Lenis from '@studio-freight/lenis';
+import { API_BASE_URL } from './config';
 
 const loadAbout = () => import('./components/About');
 const loadSkills = () => import('./components/skill');
@@ -58,6 +61,69 @@ const PageFallback = (
     </div>
 );
 
+class ErrorBoundary extends React.Component {
+    constructor(props) {
+        super(props);
+        this.state = { hasError: false };
+    }
+
+    static getDerivedStateFromError() {
+        return { hasError: true };
+    }
+
+    componentDidCatch(error) {
+        console.error('Route rendering error:', error);
+    }
+
+    componentDidUpdate(prevProps) {
+        if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+            this.setState({ hasError: false });
+        }
+    }
+
+    handleReload = () => {
+        window.location.reload();
+    };
+
+    render() {
+        if (this.state.hasError) {
+            return (
+                <section className="app-status-screen" role="alert">
+                    <span className="app-status-code">Oops</span>
+                    <h1>Something went wrong</h1>
+                    <p>This page failed to load. Please reload or return to the home page.</p>
+                    <div className="app-status-actions">
+                        <button type="button" className="app-status-btn primary" onClick={this.handleReload}>
+                            Reload Page
+                        </button>
+                        <Link to="/" className="app-status-btn secondary" onClick={() => this.setState({ hasError: false })}>
+                            Back to Home
+                        </Link>
+                    </div>
+                </section>
+            );
+        }
+
+        return this.props.children;
+    }
+}
+
+const NotFound = () => (
+    <section className="app-status-screen">
+        <Helmet>
+            <title>404 - Page Not Found | Koushik Bhowmick</title>
+        </Helmet>
+        <span className="app-status-code">404</span>
+        <h1>Page not found</h1>
+        <p>The page you&rsquo;re looking for doesn&rsquo;t exist or has been moved.</p>
+        <div className="app-status-actions">
+            <Link to="/" className="app-status-btn primary">
+                Back to Home
+            </Link>
+        </div>
+    </section>
+);
+
 const AnimatedPage = ({ children }) => {
     return (
         <motion.div
@@ -97,6 +163,7 @@ const RouteContainer = () => {
             smoothWheel: true,
         });
         lenisRef.current = lenis;
+        window.__lenis = lenis;
 
         let rafId = 0;
         function raf(time) {
@@ -109,11 +176,15 @@ const RouteContainer = () => {
             cancelAnimationFrame(rafId);
             lenis.destroy();
             lenisRef.current = null;
+            if (window.__lenis === lenis) {
+                delete window.__lenis;
+            }
         };
     }, []);
 
-    // Preload lazy route chunks in the background so tab switches don't stall on first visit
+    // Wake up Render free-tier backend on page load and preload lazy route chunks
     useEffect(() => {
+        fetch(`${API_BASE_URL}/`).catch(() => {});
         const timer = setTimeout(() => {
             loadAbout();
             loadSkills();
@@ -139,15 +210,18 @@ const RouteContainer = () => {
     }, []);
 
     return (
-        <AnimatePresence mode="wait" onExitComplete={handleExitComplete}>
-            <Routes location={location} key={location.pathname}>
-                <Route path="/" element={<AnimatedPage><Home /></AnimatedPage>} />
-                <Route path="/about" element={<AnimatedPage><About /></AnimatedPage>} />
-                <Route path="/skills" element={<AnimatedPage><Skills /></AnimatedPage>} />
-                <Route path="/contact" element={<Navigate to="/#contact" replace />} />
-                <Route path="/blogs" element={<AnimatedPage><Blogs /></AnimatedPage>} />
-            </Routes>
-        </AnimatePresence>
+        <ErrorBoundary resetKey={location.pathname}>
+            <AnimatePresence mode="wait" onExitComplete={handleExitComplete}>
+                <Routes location={location} key={location.pathname}>
+                    <Route path="/" element={<AnimatedPage><Home /></AnimatedPage>} />
+                    <Route path="/about" element={<AnimatedPage><About /></AnimatedPage>} />
+                    <Route path="/skills" element={<AnimatedPage><Skills /></AnimatedPage>} />
+                    <Route path="/contact" element={<Navigate to="/#contact" replace />} />
+                    <Route path="/blogs" element={<AnimatedPage><Blogs /></AnimatedPage>} />
+                    <Route path="*" element={<AnimatedPage><NotFound /></AnimatedPage>} />
+                </Routes>
+            </AnimatePresence>
+        </ErrorBoundary>
     );
 };
 
@@ -158,6 +232,7 @@ const App = () => {
             <Navbar />
             <RouteContainer />
             <DeveloperTerminal />
+            <Analytics />
         </Router>
     );
 };

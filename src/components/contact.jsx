@@ -7,6 +7,7 @@ import {
 import { FaXTwitter, FaLocationDot, FaPhoneVolume } from 'react-icons/fa6';
 import { MdEmail } from 'react-icons/md';
 import { IoRefreshOutline } from 'react-icons/io5';
+import { API_BASE_URL } from '../config';
 import '../style/contact.css';
 
 const EMAIL = 'koushikbhowmick04@gmail.com';
@@ -207,7 +208,7 @@ const Contact = () => {
         };
 
         try {
-            const response = await fetch('https://portfolio-backend-mongo-g5n6.onrender.com/api/contacts', {
+            const response = await fetch(`${API_BASE_URL}/api/contacts`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

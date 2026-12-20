@@ -1,7 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Fira+Sans&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Tiny5&display=swap');
 @import './style/theme.css';
 
 * {
@@ -64,4 +60,100 @@ body::-webkit-scrollbar-thumb {
         height: 100vh;
         width: 100vw;
     }
+}
+
+/* Shared 404 & ErrorBoundary screen */
+.app-status-screen {
+    min-height: 100vh;
+    padding: 120px 24px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 14px;
+    color: #eef2f8;
+    font-family: 'Poppins', -apple-system, sans-serif;
+}
+
+.app-status-code {
+    font-size: clamp(3.5rem, 11vw, 7rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #e63946;
+}
+
+.app-status-screen h1 {
+    font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+    font-weight: 600;
+    margin: 0;
+}
+
+.app-status-screen p {
+    max-width: 44ch;
+    color: #a3afc2;
+    font-size: 0.98rem;
+    margin: 0;
+}
+
+.app-status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.app-status-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 24px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1.5px solid #e63946;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.app-status-btn.primary {
+    background: #e63946;
+    color: #ffffff;
+}
+
+.app-status-btn.secondary {
+    background: transparent;
+    color: #eef2f8;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.app-status-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -10px rgba(230, 57, 70, 0.55);
+}
+
+[data-theme="light"] .app-status-screen {
+    color: #1f2429;
+}
+
+[data-theme="light"] .app-status-code {
+    color: #c23a45;
+}
+
+[data-theme="light"] .app-status-screen p {
+    color: #4a515b;
+}
+
+[data-theme="light"] .app-status-btn.primary {
+    background: #c23a45;
+    border-color: #c23a45;
+}
+
+[data-theme="light"] .app-status-btn.secondary {
+    color: #1f2429;
+    border-color: rgba(31, 36, 41, 0.24);
 }
