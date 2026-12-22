@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-const CACHE_NAME = 'koushik-portfolio-v1';
+const CACHE_NAME = 'koushik-portfolio-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -33,7 +33,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: network-first for navigations, stale-while-revalidate for same-origin assets
+// Fetch: instant cache-first + background update for app shell & static assets
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
@@ -44,34 +44,43 @@ self.addEventListener('fetch', (event) => {
   // Skip cross-origin requests (Render API, Google Fonts, Vercel Analytics)
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests (HTML pages): network-first with offline fallback to cached shell
+  // Navigation requests (HTML pages): serve cached shell immediately so the
+  // installed PWA opens instantly, then update cache in the background
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
-          return response;
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match('/index.html').then((cached) => {
+          const networkFetch = fetch(request)
+            .then((response) => {
+              if (response && response.status === 200) {
+                cache.put('/index.html', response.clone());
+              }
+              return response;
+            })
+            .catch(() => cached);
+
+          return cached || networkFetch;
         })
-        .catch(() => caches.match('/index.html'))
+      )
     );
     return;
   }
 
   // Static assets: stale-while-revalidate
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(request).then((cached) => {
+        const networkFetch = fetch(request)
+          .then((response) => {
+            if (response && response.status === 200 && response.type === 'basic') {
+              cache.put(request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cached);
 
-      return cached || networkFetch;
-    })
+        return cached || networkFetch;
+      })
+    )
   );
 });

@@ -30,6 +30,7 @@
   padding: 105px 0 80px;
   font-family: var(--sk-body);
   color: var(--sk-text);
+  overflow-x: clip;
   z-index: 1;
 }
 
@@ -116,6 +117,10 @@
   grid-template-columns: minmax(0, 7fr) minmax(0, 4.4fr);
   gap: clamp(28px, 5vw, 64px);
   align-items: center;
+}
+.sk-lab-main,
+.sk-panel {
+  min-width: 0;
 }
 
 .sk-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -423,18 +428,51 @@
 }
 
 @media (max-width: 640px) {
-  .sk { padding-top: 88px; }
-  .sk-filters { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .sk { width: 92vw; padding: 88px 0 60px; }
+  .sk-title { font-size: clamp(2.4rem, 11.5vw, 3.6rem); }
+  .sk-sub { font-size: 0.95rem; line-height: 1.65; }
+  .sk-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .sk-facts > div { padding: 12px 6px; }
+  .sk-facts dt { font-size: 0.6rem; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+  .sk-facts dd { font-size: 1.45rem; }
+  .sk-filters {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 2px 6px;
+    width: 100%;
+    max-width: 100%;
+  }
   .sk-filters::-webkit-scrollbar { display: none; }
-  .sk-chip { flex: none; }
+  .sk-chip { flex: none; min-height: 36px; padding: 0 14px; font-size: 0.82rem; }
+  .sk-orbit {
+    --orb: clamp(28px, 8.2vw, 36px);
+    width: 100%;
+    max-width: min(100%, 330px);
+    margin: 14px auto 0;
+  }
+  .sk-glow { inset: -2%; }
+  .sk-core b { font-size: clamp(0.85rem, 3.6vw, 1.15rem); }
   .sk-core small { display: none; }
-  .sk-facts { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
-  .sk-facts > div { padding: 14px 6px; }
+  .sk-hint { flex-wrap: wrap; text-align: center; font-size: 0.68rem; }
+  .sk-panel { padding: 20px 18px; border-radius: 20px; }
+  .sk-panel-top { flex-wrap: wrap; }
+  .sk-panel-ico { width: 54px; height: 54px; border-radius: 16px; font-size: 1.6rem; }
+  .sk-panel h2 { margin: 14px 0 16px; font-size: clamp(1.6rem, 6.5vw, 2.2rem); }
   .sk-row-list li { flex-direction: column; align-items: flex-start; gap: 4px; }
   .sk-row-proof { text-align: left; }
-  .sk-cta { flex-direction: column; align-items: flex-start; }
+  .sk-cta { flex-direction: column; align-items: flex-start; padding: 22px 18px; }
   .sk-cta-btns { width: 100%; }
-  .sk-btn { flex: 1 1 140px; justify-content: center; }
+  .sk-btn { flex: 1 1 140px; justify-content: center; padding: 0 18px; font-size: 0.9rem; }
+}
+
+@media (max-width: 380px) {
+  .sk-orbit {
+    --orb: 26px;
+    max-width: 286px;
+  }
 }
 
 /* Motion safety */
