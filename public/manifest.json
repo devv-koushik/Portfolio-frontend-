@@ -27,9 +27,10 @@
   },
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32",
-      "type": "image/x-icon"
+      "src": "/favicon.png",
+      "type": "image/png",
+      "sizes": "64x64",
+      "purpose": "any"
     },
     {
       "src": "/logo192.png",

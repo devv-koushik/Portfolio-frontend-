@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-const CACHE_NAME = 'koushik-portfolio-v3';
+const CACHE_NAME = 'koushik-portfolio-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
