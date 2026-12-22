@@ -14,12 +14,10 @@ root.render(
   </React.StrictMode>
 );
 
-// Register service worker for PWA support in production builds
+// Register service worker immediately in production for fast PWA & PWABuilder detection
 if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((err) => {
-      console.error('Service worker registration failed:', err);
-    });
+  navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
+    console.error('Service worker registration failed:', err);
   });
 }
 

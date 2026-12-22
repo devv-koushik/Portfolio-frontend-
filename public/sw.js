@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-const CACHE_NAME = 'koushik-portfolio-v6';
+const CACHE_NAME = 'koushik-portfolio-v7';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -106,4 +106,44 @@ self.addEventListener('widgetclick', (event) => {
   } else if (event.action === 'open-home') {
     event.waitUntil(self.clients.openWindow('/'));
   }
+});
+
+// Background Sync & Periodic Sync listeners (PWABuilder service worker checks)
+self.addEventListener('sync', () => {
+  // Ready for background sync tasks if queued in the future
+});
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'refresh-shell') {
+    event.waitUntil(
+      caches.open(CACHE_NAME).then((cache) =>
+        fetch('/index.html')
+          .then((res) => (res && res.ok ? cache.put('/index.html', res) : undefined))
+          .catch(() => undefined)
+      )
+    );
+  }
+});
+
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
+  const data = (() => {
+    try {
+      return event.data.json();
+    } catch {
+      return { title: 'Koushik Dev', body: event.data.text() };
+    }
+  })();
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Koushik Dev', {
+      body: data.body || 'New update on Koushik Dev portfolio.',
+      icon: '/logo192.png',
+      badge: '/favicon.png',
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow('/'));
 });
