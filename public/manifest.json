@@ -10,6 +10,7 @@
   "display": "standalone",
   "display_override": [
     "window-controls-overlay",
+    "tabbed",
     "standalone",
     "browser"
   ],
@@ -25,6 +26,73 @@
   "launch_handler": {
     "client_mode": "focus-existing"
   },
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "tab_strip": {
+    "home_tab": {
+      "url": "/"
+    },
+    "new_tab_button": {
+      "url": "/about"
+    }
+  },
+  "note_taking": {
+    "new_note_url": "/#contact"
+  },
+  "share_target": {
+    "action": "/#contact",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+koushik",
+      "url": "/?link=%s"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/#contact",
+      "accept": {
+        "text/plain": [
+          ".txt",
+          ".md"
+        ]
+      }
+    }
+  ],
+  "widgets": [
+    {
+      "name": "Koushik Dev Card",
+      "short_name": "Koushik",
+      "description": "Quick access to Koushik Bhowmick's portfolio, projects, and contact form.",
+      "tag": "koushik-profile",
+      "template": "profile-template",
+      "ms_ac_template": "/widgets/profile-template.json",
+      "data": "/widgets/profile-data.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "/screenshots/home-wide.png",
+          "sizes": "1919x924",
+          "label": "Koushik Dev portfolio preview"
+        }
+      ],
+      "icons": [
+        {
+          "src": "/logo192.png",
+          "sizes": "192x192"
+        }
+      ],
+      "auth": false,
+      "update": 86400
+    }
+  ],
   "icons": [
     {
       "src": "/favicon.png",
@@ -55,6 +123,22 @@
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/home-wide.png",
+      "sizes": "1919x924",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Koushik Dev Home Page"
+    },
+    {
+      "src": "/screenshots/blog-wide.png",
+      "sizes": "1914x928",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Koushik Dev Engineering Blog"
     }
   ],
   "shortcuts": [

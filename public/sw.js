@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-const CACHE_NAME = 'koushik-portfolio-v4';
+const CACHE_NAME = 'koushik-portfolio-v6';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -83,4 +83,27 @@ self.addEventListener('fetch', (event) => {
       })
     )
   );
+});
+
+// PWA Widget lifecycle handlers (Edge / Windows Widgets)
+async function renderWidget(widget) {
+  const templateUrl = widget.definition.msAcTemplate;
+  const dataUrl = widget.definition.data;
+  const [template, data] = await Promise.all([
+    fetch(templateUrl).then((r) => r.text()),
+    fetch(dataUrl).then((r) => r.text()),
+  ]);
+  await self.widgets.updateByTag(widget.definition.tag, { template, data });
+}
+
+self.addEventListener('widgetinstall', (event) => {
+  event.waitUntil(renderWidget(event.widget));
+});
+
+self.addEventListener('widgetclick', (event) => {
+  if (event.action === 'open-contact') {
+    event.waitUntil(self.clients.openWindow('/#contact'));
+  } else if (event.action === 'open-home') {
+    event.waitUntil(self.clients.openWindow('/'));
+  }
 });

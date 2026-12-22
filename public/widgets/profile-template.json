@@ -1,0 +1,38 @@
+{
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "${name}",
+      "size": "Large",
+      "weight": "Bolder"
+    },
+    {
+      "type": "TextBlock",
+      "text": "${role}",
+      "spacing": "Small",
+      "isSubtle": true,
+      "wrap": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "${status}",
+      "spacing": "Medium",
+      "wrap": true
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Execute",
+      "title": "Open Portfolio",
+      "verb": "open-home"
+    },
+    {
+      "type": "Action.Execute",
+      "title": "Contact Me",
+      "verb": "open-contact"
+    }
+  ]
+}
