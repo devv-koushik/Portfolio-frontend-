@@ -1,8 +1,30 @@
 {
   "id": "/",
-  "short_name": "Koushik",
-  "name": "Koushik Bhowmick | Portfolio",
-  "description": "Full-Stack Developer & AI Engineer portfolio featuring projects, skills, interactive terminal, and engineering blogs.",
+  "name": "Koushik Dev",
+  "short_name": "Koushik Dev",
+  "description": "Portfolio of Koushik Bhowmick — Full-Stack Developer & AI Engineer featuring projects, skills, interactive terminal, and engineering blogs.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "browser"
+  ],
+  "orientation": "any",
+  "theme_color": "#080b11",
+  "background_color": "#080b11",
+  "categories": [
+    "developer",
+    "education",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "icons": [
     {
       "src": "/favicon.ico",
@@ -34,10 +56,58 @@
       "purpose": "maskable"
     }
   ],
-  "start_url": "/",
-  "scope": "/",
-  "display": "standalone",
-  "orientation": "portrait-primary",
-  "theme_color": "#080b11",
-  "background_color": "#080b11"
+  "shortcuts": [
+    {
+      "name": "About & Projects",
+      "short_name": "Projects",
+      "description": "View bio, projects, and certifications",
+      "url": "/about",
+      "icons": [
+        {
+          "src": "/logo192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Skills",
+      "short_name": "Skills",
+      "description": "Explore technical stack and domains",
+      "url": "/skills",
+      "icons": [
+        {
+          "src": "/logo192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Blogs",
+      "short_name": "Blogs",
+      "description": "Read engineering notes and deep-dives",
+      "url": "/blogs",
+      "icons": [
+        {
+          "src": "/logo192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Contact",
+      "short_name": "Contact",
+      "description": "Send a message directly",
+      "url": "/#contact",
+      "icons": [
+        {
+          "src": "/logo192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }
