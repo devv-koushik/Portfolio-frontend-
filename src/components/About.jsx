@@ -9,16 +9,27 @@ import {
     useReducedMotion,
 } from 'framer-motion';
 import {
-    FaDownload, FaGithub, FaGraduationCap, FaTrophy, FaBookOpen,
-    FaFire, FaRobot, FaBrain, FaPlus, FaMinus, FaMedal, FaCode, FaFlask,
+    FaDownload, FaGithub, FaGraduationCap, FaBriefcase, FaBookOpen,
+    FaFire, FaRobot, FaBrain, FaPlus, FaMinus, FaMedal, FaCode, FaFlask, FaSatelliteDish,
 } from 'react-icons/fa';
 import { FaArrowUpRightFromSquare } from 'react-icons/fa6';
-import { SiPython, SiReact, SiArduino } from 'react-icons/si';
+import { SiPython, SiArduino } from 'react-icons/si';
 import '../style/About.css';
 
 /* ---------------------------------------------------------------- data */
 
 const PROJECTS_DATA = [
+    {
+        id: 'dumpsentry',
+        title: 'DumpSentry: Drone-Based Illegal Dumping Detection',
+        category: 'ai',
+        categoryLabel: 'AI + Hardware / Innovation Project',
+        badgeColor: '#a78bfa',
+        description: 'A hardware + software innovation project (3rd year, in development). A surveillance drone captures aerial images with GPS, a YOLOv11 model detects and classifies waste, and a geospatial rule engine decides whether it is a violation and routes evidence to the responsible civic authority. Publication is planned once the work is complete.',
+        tech: ['YOLOv11', 'PyTorch', 'FastAPI', 'React', 'Node.js', 'MongoDB', 'Drone + GPS'],
+        github: 'https://github.com/devv-koushik/DumpSentry---illegal-dumping-detection',
+        icon: <FaSatelliteDish color="#a78bfa" />,
+    },
     {
         id: 'forest-fire',
         title: 'AI Forest Fire & Smoke Detection',
@@ -40,17 +51,6 @@ const PROJECTS_DATA = [
         tech: ['Python', 'AI Heuristics', 'React', 'Node.js', 'Express'],
         github: 'https://github.com/devv-koushik/SIH-2026---Unischeduler-AI',
         icon: <FaBrain color="#f59e0b" />,
-    },
-    {
-        id: 'passop',
-        title: 'PassOP – Encrypted Password Vault',
-        category: 'web',
-        categoryLabel: 'Full-Stack Web',
-        badgeColor: '#38bdf8',
-        description: 'Modern credential vault featuring end-to-end client-side hashing, clipboard safety, reactive filtering, and persistent cloud MongoDB database.',
-        tech: ['React', 'Tailwind CSS', 'Express', 'MongoDB', 'REST API'],
-        github: 'https://github.com/devv-koushik/passop',
-        icon: <SiReact color="#38bdf8" />,
     },
     {
         id: 'daily-digest',
@@ -102,6 +102,12 @@ const JOURNEY = [
         icon: <FaGraduationCap />,
     },
     {
+        tag: 'Innovation Project',
+        title: 'DumpSentry: Drone-Based Dumping Detection',
+        text: 'A 3rd-year hardware + software project combining drones, computer vision and geospatial rules. In development, with publication planned.',
+        icon: <FaSatelliteDish />,
+    },
+    {
         tag: 'Competition',
         title: 'SIH 2026 Internal Round Finalist',
         text: 'Qualified with UniScheduler AI, a constraint-based timetable solver for multi-department universities.',
@@ -126,14 +132,21 @@ const JOURNEY = [
         icon: <FaFlask />,
     },
     {
-        tag: 'Beyond code',
-        title: 'International Karate Participant',
-        text: 'Represented at an international martial arts tournament.',
-        icon: <FaTrophy />,
+        tag: 'Internship',
+        title: '4-Week Internship at IEDC, IEM Kolkata',
+        text: 'Completed a 4-week internship at the Innovation and Entrepreneurship Development Center (IEDC), Department of CSE (AI) and CSE (AI & ML), IEM / UEM Kolkata (April 2026).',
+        icon: <FaBriefcase />,
     },
 ];
 
 const CERTS = [
+    {
+        name: '4-Week Internship — IEDC (CSE AI & AI & ML)',
+        issuer: 'IEM / UEM Kolkata · April 2026',
+        file: '/assets/Documents/IEDC_Internship_Certificate.jpg',
+        download: 'Koushik_IEDC_Internship_Certificate.jpg',
+        label: 'IMG',
+    },
     {
         name: 'Developing Soft Skills and Personality',
         issuer: 'IIT Kanpur · NPTEL Verified',
@@ -453,7 +466,7 @@ const About = () => {
             {/* ============ 05 CERTS ============ */}
             <section className="ab-section ab-certs">
                 <SectionHead index="04" label="Learning" title="Certified coursework">
-                    <FaBookOpen aria-hidden="true" className="ab-inline-ico" /> NPTEL, the IIT-led national programme.
+                    <FaBookOpen aria-hidden="true" className="ab-inline-ico" /> Verified internship and NPTEL coursework.
                 </SectionHead>
                 <ul className="ab-ledger">
                     {CERTS.map((c) => (
@@ -471,7 +484,7 @@ const About = () => {
                                     className="ab-ledger-link"
                                     title="Download certificate"
                                 >
-                                    <FaDownload aria-hidden="true" /> PDF
+                                    <FaDownload aria-hidden="true" /> {c.label || 'PDF'}
                                 </a>
                             ) : (
                                 <span className="ab-ledger-done">Verified</span>
