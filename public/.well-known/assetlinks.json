@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.dev_koushik.twa",
+      "sha256_cert_fingerprints": [
+        "19:BA:71:EE:6F:B2:82:3A:85:86:06:58:5A:13:F5:96:C1:74:BB:FD:43:56:30:CE:B9:E8:08:20:CB:8C:E3:7D"
+      ]
+    }
+  }
+]
