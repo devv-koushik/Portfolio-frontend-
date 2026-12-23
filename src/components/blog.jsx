@@ -5,9 +5,10 @@ import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
     FaHeart, FaArrowRight, FaArrowLeft, FaTimes, FaRegClock, FaCheck,
-    FaGithub, FaLinkedinIn, FaInstagram,
+    FaGithub, FaLinkedinIn, FaInstagram, FaMugHot,
 } from 'react-icons/fa';
 import { API_BASE_URL } from '../config';
+import SupportModal, { isSupportEnabled } from './SupportModal';
 import '../style/blog.css';
 
 const API = `${API_BASE_URL}/api/blogs`;
@@ -144,6 +145,10 @@ const Blog = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
 
+    // "Support my work": hidden entirely until a payment option is set in src/config.js
+    const supportEnabled = isSupportEnabled();
+    const [supportOpen, setSupportOpen] = useState(false);
+
     const closeRef = useRef(null);
     const scrollRef = useRef(null);
     const progRef = useRef(null);
@@ -189,7 +194,10 @@ const Blog = () => {
 
     useEffect(() => {
         if (!activeId) return undefined;
-        const onKey = (e) => { if (e.key === 'Escape') setActiveId(null); };
+        const onKey = (e) => {
+            // If the support dialog is open on top, Esc should only close that one
+            if (e.key === 'Escape' && !document.querySelector('.sp-overlay')) setActiveId(null);
+        };
         document.addEventListener('keydown', onKey);
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
@@ -391,6 +399,19 @@ const Blog = () => {
                             <Link to="/about" className="bl-read-link">More about me <FaArrowRight aria-hidden="true" /></Link>
                         </div>
 
+                        {supportEnabled && (
+                            <div className="bl-aside-block bl-support-block">
+                                <h4>Support the blog</h4>
+                                <p>
+                                    Enjoy these write-ups? You can buy me a coffee. Any amount helps me
+                                    keep building and writing.
+                                </p>
+                                <button type="button" className="bl-support-btn is-small" onClick={() => setSupportOpen(true)}>
+                                    <FaMugHot aria-hidden="true" /> Buy me a coffee
+                                </button>
+                            </div>
+                        )}
+
                         <div className="bl-aside-block">
                             <h4>Topics</h4>
                             <ul className="bl-topic-list">
@@ -437,6 +458,13 @@ const Blog = () => {
                             Share your thoughts, feedback or questions on any of the stories above.
                             Notes go straight to my inbox.
                         </p>
+                        {supportEnabled && (
+                            <div className="bl-letters-support">
+                                <button type="button" className="bl-support-btn" onClick={() => setSupportOpen(true)}>
+                                    <FaMugHot aria-hidden="true" /> Support my work
+                                </button>
+                            </div>
+                        )}
                     </div>
 
                     <div>
@@ -560,7 +588,7 @@ const Blog = () => {
                                 </div>
                             </div>
 
-                            <div className="bl-reader-scroll" ref={scrollRef} onScroll={onReaderScroll}>
+                            <div className="bl-reader-scroll" ref={scrollRef} onScroll={onReaderScroll} data-lenis-prevent>
                                 <article className="bl-reader-article">
                                     <div className="bl-reader-meta">
                                         <span className="bl-tag">{TOPIC_LABEL[active.tag]}</span>
@@ -578,6 +606,15 @@ const Blog = () => {
                                     </div>
                                     <div className="bl-reader-actions">
                                         <span>Enjoyed this story?</span>
+                                        {supportEnabled && (
+                                            <button
+                                                type="button"
+                                                className="bl-support-btn is-small"
+                                                onClick={() => setSupportOpen(true)}
+                                            >
+                                                <FaMugHot aria-hidden="true" /> Support
+                                            </button>
+                                        )}
                                         <LikeButton
                                             blogId={active.id}
                                             idPrefix="reader"
@@ -599,6 +636,10 @@ const Blog = () => {
                     )}
                 </AnimatePresence>,
                 document.body
+            )}
+
+            {supportEnabled && (
+                <SupportModal isOpen={supportOpen} onClose={() => setSupportOpen(false)} />
             )}
         </div>
     );
