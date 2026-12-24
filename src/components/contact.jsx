@@ -11,7 +11,8 @@ import { API_BASE_URL } from '../config';
 import '../style/contact.css';
 
 const EMAIL = 'koushikbhowmick04@gmail.com';
-const PHONE_TEL = '+917003372615';
+// Personal phone number is intentionally NOT shown on the site (privacy). Telegram is the quick-chat option.
+const TELEGRAM_USER = 'Rick12467';
 const TOPICS = ['Project', 'Collaboration', 'Internship', 'Just saying hi'];
 
 const SOCIALS = [
@@ -277,11 +278,16 @@ const Contact = () => {
                                 </button>
                             </li>
                             <li>
-                                <a className="ct-method" href={`tel:${PHONE_TEL}`}>
+                                <a
+                                    className="ct-method"
+                                    href={`https://t.me/${TELEGRAM_USER}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
                                     <span className="ct-method-ico"><FaPhoneVolume aria-hidden="true" /></span>
                                     <span className="ct-method-text">
-                                        <small>Phone</small>
-                                        <strong>+91 70033 72615</strong>
+                                        <small>Quick Call</small>
+                                        <strong>Connect on call</strong>
                                     </span>
                                     <FaArrowRight className="ct-method-arrow" aria-hidden="true" />
                                 </a>

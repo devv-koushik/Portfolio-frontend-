@@ -38,7 +38,7 @@ const DeveloperTerminal = () => {
     // Global shortcut Ctrl+K / Cmd+K & Escape
     useEffect(() => {
         const handleKeyDown = (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            if ((e.ctrlKey || e.metaKey) && typeof e.key === 'string' && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
                 setIsOpen((prev) => !prev);
             } else if (e.key === 'Escape' && isOpen) {
@@ -49,11 +49,21 @@ const DeveloperTerminal = () => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen]);
 
-    // Auto-focus input when opened
+    // Auto-focus input when opened (timer is cleaned up if it closes again quickly)
     useEffect(() => {
-        if (isOpen) {
-            setTimeout(() => inputRef.current?.focus(), 80);
-        }
+        if (!isOpen) return undefined;
+        const t = setTimeout(() => inputRef.current?.focus(), 80);
+        return () => clearTimeout(t);
+    }, [isOpen]);
+
+    // Lock page scroll behind the terminal and restore whatever it was before
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = prev;
+        };
     }, [isOpen]);
 
     // Auto-scroll to bottom on new lines
@@ -112,9 +122,9 @@ const DeveloperTerminal = () => {
                                 <a href="https://github.com/devv-koushik/SIH-2026---Unischeduler-AI" target="_blank" rel="noreferrer">↳ GitHub: SIH-2026---Unischeduler-AI</a>
                             </div>
                             <div className="term-proj-item">
-                                <span className="badge web">Full-Stack</span> <strong>PassOP - Encrypted Password Vault</strong>
-                                <p>Full-stack credential manager built with React, Tailwind, Express & MongoDB.</p>
-                                <a href="https://github.com/devv-koushik/passop" target="_blank" rel="noreferrer">↳ GitHub: passop</a>
+                                <span className="badge ai">AI + Hardware</span> <strong>DumpSentry: Drone-Based Illegal Dumping Detection</strong>
+                                <p>Innovation project (in development): drone + GPS surveillance with YOLOv11 waste detection, geospatial rule engine & automated authority alerts.</p>
+                                <a href="https://github.com/devv-koushik/DumpSentry---illegal-dumping-detection" target="_blank" rel="noreferrer">↳ GitHub: DumpSentry---illegal-dumping-detection</a>
                             </div>
                             <div className="term-proj-item">
                                 <span className="badge auto">Automation</span> <strong>Daily Digest Intelligent Emailer</strong>
@@ -136,9 +146,9 @@ const DeveloperTerminal = () => {
                     text: (
                         <div className="term-skills-box">
                             <div className="term-accent-title">🛠️ Technical Stack:</div>
-                            <div><strong>• AI / ML / CV:</strong> Python, YOLOv8, OpenCV, TensorFlow, PyTorch, CNNs</div>
+                            <div><strong>• AI / ML / CV:</strong> Python, YOLOv8 / YOLOv11, OpenCV, TensorFlow, PyTorch, CNNs</div>
                             <div><strong>• Full-Stack:</strong> JavaScript (ES6+), React 19, HTML5, CSS3, Tailwind, Next.js</div>
-                            <div><strong>• Backend & DB:</strong> Node.js, Express, Flask, MongoDB, MySQL, REST APIs</div>
+                            <div><strong>• Backend & DB:</strong> Node.js, Express, Flask, FastAPI, MongoDB, MySQL, REST APIs</div>
                             <div><strong>• Tools & Hardware:</strong> Git, GitHub, Postman, Arduino (C++), Linux, VS Code</div>
                         </div>
                     ),
@@ -157,7 +167,7 @@ const DeveloperTerminal = () => {
                             </p>
                             <div>🎓 <strong>Education:</strong> B.Sc. in Computer Science (Artificial Intelligence) @ UEM Newtown, Kolkata (2024–2028)</div>
                             <div>📍 <strong>Location:</strong> Kolkata, India (Available Worldwide for remote/hybrid roles)</div>
-                            <div>💡 <strong>Focus:</strong> Real-time Computer Vision, End-to-End Deep Learning, High-performance Web Engineering</div>
+                            <div>💡 <strong>Focus:</strong> Real-time Computer Vision, Drone-based AI systems, End-to-End Deep Learning, High-performance Web Engineering</div>
                         </div>
                     ),
                 };
@@ -179,7 +189,7 @@ const DeveloperTerminal = () => {
                             <div>✉️ Email: <a href="mailto:koushikbhowmick04@gmail.com">koushikbhowmick04@gmail.com</a></div>
                             <div>💼 LinkedIn: <a href="https://linkedin.com/in/koushik-bhowmick-a832a5319/" target="_blank" rel="noreferrer">linkedin.com/in/koushik-bhowmick</a></div>
                             <div>🐙 GitHub: <a href="https://github.com/devv-koushik" target="_blank" rel="noreferrer">github.com/devv-koushik</a></div>
-                            <div>📱 Phone: +91 7003372615</div>
+                            <div>📞 Call: <a href="https://t.me/Rick12467" target="_blank" rel="noreferrer">Connect on call</a></div>
                         </div>
                     ),
                 };
@@ -228,7 +238,7 @@ const DeveloperTerminal = () => {
                 break;
         }
 
-        setHistory((prev) => [...prev, newEntry, responseEntry]);
+        setHistory((prev) => [...prev, newEntry, responseEntry].slice(-200)); // cap so it can't grow forever
         setInput('');
     };
 
@@ -270,8 +280,12 @@ const DeveloperTerminal = () => {
 
             {/* Terminal Modal Window */}
             {isOpen && (
-                <div className="terminal-overlay" onClick={() => setIsOpen(false)}>
+                // data-lenis-prevent: lets the terminal output scroll natively (smooth-scroll used to hijack the wheel)
+                <div className="terminal-overlay" data-lenis-prevent onClick={() => setIsOpen(false)}>
                     <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Developer terminal"
                         className={`terminal-window ${isMaximized ? 'maximized' : ''} ${matrixActive ? 'matrix-mode' : ''}`}
                         onClick={(e) => e.stopPropagation()}
                     >
@@ -353,6 +367,7 @@ const DeveloperTerminal = () => {
                                     onKeyDown={handleKeyDown}
                                     autoComplete="off"
                                     spellCheck="false"
+                                    aria-label="Terminal command input"
                                 />
                             </div>
                         </div>
