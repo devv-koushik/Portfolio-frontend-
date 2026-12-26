@@ -2,12 +2,13 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
     FaLinkedinIn, FaInstagram, FaFacebookF, FaGithub, FaPaperPlane, FaCopy, FaCheck,
-    FaRegUser, FaRegEnvelope, FaPhoneAlt, FaRegCommentDots, FaShieldAlt, FaArrowRight,
+    FaRegUser, FaRegEnvelope, FaPhoneAlt, FaRegCommentDots, FaShieldAlt, FaArrowRight, FaQrcode,
 } from 'react-icons/fa';
 import { FaXTwitter, FaLocationDot, FaPhoneVolume } from 'react-icons/fa6';
 import { MdEmail } from 'react-icons/md';
+import { SiFiverr } from 'react-icons/si';
 import { IoRefreshOutline } from 'react-icons/io5';
-import { API_BASE_URL } from '../config';
+import { API_BASE_URL, FIVERR } from '../config';
 import '../style/contact.css';
 
 const EMAIL = 'koushikbhowmick04@gmail.com';
@@ -22,6 +23,11 @@ const SOCIALS = [
     { label: 'Facebook',  href: 'https://www.facebook.com/profile.php?id=61586566007159',   icon: <FaFacebookF />,  brand: '#1877f2' },
     { label: 'X / Twitter', href: 'https://www.twitter.com/',                               icon: <FaXTwitter />,   brand: '#111111' },
 ];
+
+// Fiverr appears here only while the switch in src/config.js is on
+if (FIVERR.show) {
+    SOCIALS.push({ label: 'Fiverr', href: FIVERR.profileUrl, icon: <SiFiverr />, brand: '#1dbf73' });
+}
 
 const Reveal = ({ children, delay = 0, className = '', as = 'div', ...rest }) => {
     const reduce = useReducedMotion();
@@ -241,7 +247,7 @@ const Contact = () => {
             <div className="ct-shell">
                 {/* ================= HEADING ================= */}
                 <Reveal className="ct-head">
-                    <span className="ct-eyebrow"><b>03</b> / Contact</span>
+                    <span className="ct-eyebrow"><b>04</b> / Contact</span>
                     <h2>Let&rsquo;s build something <em>together.</em></h2>
                     <p>
                         Feel free to reach out for collaborations, project discussions, or any
@@ -321,6 +327,18 @@ const Contact = () => {
                                     </li>
                                 ))}
                             </ul>
+                            <button
+                                type="button"
+                                className="ct-card-link"
+                                onClick={() => window.dispatchEvent(new Event('open-business-card'))}
+                            >
+                                <span className="ct-card-ico" aria-hidden="true"><FaQrcode /></span>
+                                <span className="ct-card-text">
+                                    <strong>Digital business card</strong>
+                                    <small>Scan the QR or save my contact in one tap</small>
+                                </span>
+                                <FaArrowRight className="ct-method-arrow" aria-hidden="true" />
+                            </button>
                         </Reveal>
                     </aside>
 

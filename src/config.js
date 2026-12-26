@@ -32,6 +32,18 @@ export const SUPPORT = {
     amounts: [49, 99, 199, 499],
 };
 
+/**
+ * Fiverr link (shown in the Services section and in the Contact socials when `show` is true).
+ * Your gigs are active now, so it is on. Turn it off again with `show: false` if you ever
+ * pause ALL gigs. `profileUrl` is the PUBLIC profile address (fiverr.com/<username>), not the
+ * seller-dashboard address (fiverr.com/sellers/<username>), which redirects visitors elsewhere.
+ * Please open it once in a logged-out / incognito window to confirm it shows your profile.
+ */
+export const FIVERR = {
+    show: true,
+    profileUrl: 'https://www.fiverr.com/koushikbhowm170',
+};
+
 let warmed = false;
 
 /**

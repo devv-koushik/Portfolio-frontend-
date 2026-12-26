@@ -165,7 +165,7 @@ const DeveloperTerminal = () => {
                                 Full-Stack Developer & AI Enthusiast focused on creating practical software at the intersection of
                                 Machine Learning and modern Web Applications.
                             </p>
-                            <div>🎓 <strong>Education:</strong> B.Sc. in Computer Science (Artificial Intelligence) @ UEM Newtown, Kolkata (2024–2028)</div>
+                            <div>🎓 <strong>Education:</strong> B.Tech in CSE (AI) @ UEM Newtown, Kolkata (2024–2028)</div>
                             <div>📍 <strong>Location:</strong> Kolkata, India (Available Worldwide for remote/hybrid roles)</div>
                             <div>💡 <strong>Focus:</strong> Real-time Computer Vision, Drone-based AI systems, End-to-End Deep Learning, High-performance Web Engineering</div>
                         </div>

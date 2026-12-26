@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { Helmet } from 'react-helmet-async';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -12,17 +12,23 @@ import {
 import Contact from './contact';
 import {
     FaGithub, FaLinkedinIn, FaInstagram, FaEye, FaArrowRight, FaArrowDown,
-    FaPython, FaReact, FaNodeJs, FaJava, FaGitAlt, FaFire, FaBrain, FaMousePointer,
+    FaPython, FaReact, FaNodeJs, FaJava, FaGitAlt, FaFire, FaBrain, FaMousePointer, FaSatelliteDish, FaQrcode,
+    FaLaptopCode, FaBug, FaUserGraduate, FaRocket,
 } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import {
     SiMongodb, SiTensorflow, SiOpencv, SiFlask, SiArduino,
-    SiJavascript, SiCplusplus, SiPytorch,
+    SiJavascript, SiCplusplus, SiPytorch, SiFiverr,
 } from 'react-icons/si';
+import { FIVERR } from '../config';
 import TypingEffect from '../JS/TypingEffect';
 import MatterCanvas from '../JS/Matter';
 import ResumeModal from './ResumeModal';
 import '../style/homeV2.css';
+
+// Digital business card (QR + save contact): its own chunk, loaded the first time it is needed
+const loadCard = () => import('./BusinessCard');
+const BusinessCard = lazy(loadCard);
 
 /* ------------------------------------------------------------------ data */
 
@@ -69,6 +75,15 @@ const CAPABILITIES = [
 
 const FEATURED = [
     {
+        title: 'DumpSentry: Drone-Based Dumping Detection',
+        label: 'AI + Hardware · Innovation',
+        color: '#a78bfa',
+        icon: <FaSatelliteDish />,
+        desc: 'Drone + GPS surveillance that spots illegal waste dumping with YOLOv11 and routes geo-tagged evidence to the right civic authority. A hardware + software project in development.',
+        tech: ['YOLOv11', 'FastAPI', 'React', 'Node.js', 'MongoDB', 'Drone + GPS'],
+        github: 'https://github.com/devv-koushik/DumpSentry---illegal-dumping-detection',
+    },
+    {
         title: 'AI Forest Fire & Smoke Detection',
         label: 'AI / Computer Vision',
         color: '#10b981',
@@ -86,14 +101,38 @@ const FEATURED = [
         tech: ['Python', 'React', 'Node.js', 'Express'],
         github: 'https://github.com/devv-koushik/SIH-2026---Unischeduler-AI',
     },
+];
+
+// Freelance services. `onFiverr: true` = this service has an active gig on Fiverr right now.
+// (Flip the flag when you activate / pause a gig.)
+const SERVICES = [
     {
-        title: 'PassOP: Encrypted Password Vault',
-        label: 'Full-Stack Web',
-        color: '#38bdf8',
-        icon: <FaReact />,
-        desc: 'Credential vault with client-side hashing, reactive filtering and a persistent MongoDB backend.',
-        tech: ['React', 'Express', 'MongoDB', 'Tailwind'],
-        github: 'https://github.com/devv-koushik/passop',
+        icon: <FaUserGraduate />,
+        title: 'Student portfolio websites',
+        text: 'A modern, fast portfolio built to help students stand out and land internships.',
+        meta: 'For students',
+        onFiverr: true,
+    },
+    {
+        icon: <FaRocket />,
+        title: 'Deploy your prototype live',
+        text: 'Take a local prototype to a real server, with the environment set up and a working live URL.',
+        meta: 'Often within 24 hours',
+        onFiverr: true,
+    },
+    {
+        icon: <FaLaptopCode />,
+        title: 'Full-stack web applications',
+        text: 'React frontends with Node / Express or Flask backends, REST APIs and a database, built end to end.',
+        meta: 'Web apps',
+        onFiverr: false,
+    },
+    {
+        icon: <FaBug />,
+        title: 'Fix React & Node.js bugs',
+        text: 'Critical bugs tracked down and fixed fast, with a short note on what went wrong.',
+        meta: 'Often within 24 hours',
+        onFiverr: false,
     },
 ];
 
@@ -154,6 +193,16 @@ const Home = () => {
     const reduce = useReducedMotion();
     const [isMobile, setIsMobile] = useState(false);
     const [isResumeOpen, setIsResumeOpen] = useState(false);
+
+    // Digital business card: mounted on first use, then kept so it can animate out
+    const [card, setCard] = useState({ mounted: false, open: false });
+    const openCard = () => setCard({ mounted: true, open: true });
+    const closeCard = () => {
+        setCard((c) => ({ ...c, open: false }));
+        if (window.location.hash === '#card') {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+    };
     const location = useLocation();
 
     // Smooth 3D tilt for the portrait (motion values: no re-render on mouse move)
@@ -186,6 +235,17 @@ const Home = () => {
             return () => clearTimeout(t);
         }
         return undefined;
+    }, [location.hash, location.key]);
+
+    // Open the card from anywhere: the /#card link, or the 'open-business-card' event (Contact section)
+    useEffect(() => {
+        const handler = () => setCard({ mounted: true, open: true });
+        window.addEventListener('open-business-card', handler);
+        return () => window.removeEventListener('open-business-card', handler);
+    }, []);
+
+    useEffect(() => {
+        if (location.hash === '#card') setCard({ mounted: true, open: true });
     }, [location.hash, location.key]);
 
     useEffect(() => {
@@ -240,7 +300,7 @@ const Home = () => {
 
                         <Reveal delay={0.2} as="p" className="hm-bio">
                             Full-Stack Developer &amp; AI Enthusiast crafting responsive web experiences and
-                            intelligent computer vision applications. B.Sc. in Computer Science (AI) at UEM.
+                            intelligent computer vision applications. B.Tech in CSE (AI) at UEM.
                         </Reveal>
 
                         <Reveal delay={0.26} className="hm-actions">
@@ -249,6 +309,15 @@ const Home = () => {
                             </a>
                             <button type="button" className="hm-btn hm-btn-ghost" onClick={() => setIsResumeOpen(true)}>
                                 <FaEye aria-hidden="true" /> Preview CV
+                            </button>
+                            <button
+                                type="button"
+                                className="hm-btn hm-btn-ghost"
+                                onClick={openCard}
+                                onMouseEnter={loadCard}
+                                onFocus={loadCard}
+                            >
+                                <FaQrcode aria-hidden="true" /> My card
                             </button>
                             <span className="hm-socials">
                                 <a href="https://www.linkedin.com/in/koushik-bhowmick-a832a5319/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedinIn /></a>
@@ -359,6 +428,49 @@ const Home = () => {
                 </Reveal>
             </section>
 
+            {/* ============ SERVICES ============ */}
+            <section className="hm-section" id="services" aria-label="Services">
+                <SectionHead index="03" label="Services" title="Work with me.">
+                    Open to freelance projects and internships. Here is what I can help you with.
+                </SectionHead>
+
+                <ul className="hm-services">
+                    {SERVICES.map((s, i) => (
+                        <Reveal as="li" key={s.title} delay={i * 0.06} className="hm-service">
+                            <span className="hm-service-ico" aria-hidden="true">{s.icon}</span>
+                            <div className="hm-service-body">
+                                <h3>{s.title}</h3>
+                                <p>{s.text}</p>
+                            </div>
+                            <div className="hm-service-side">
+                                <span className="hm-service-meta">{s.meta}</span>
+                                {FIVERR.show && s.onFiverr && (
+                                    <a
+                                        className="hm-service-fiverr"
+                                        href={FIVERR.profileUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <SiFiverr aria-hidden="true" /> Order on Fiverr
+                                    </a>
+                                )}
+                            </div>
+                        </Reveal>
+                    ))}
+                </ul>
+
+                <Reveal className="hm-service-cta">
+                    <a href="#contact" className="hm-btn hm-btn-solid" onClick={goTo('contact')}>
+                        Start a project <FaArrowRight aria-hidden="true" />
+                    </a>
+                    {FIVERR.show && (
+                        <a href={FIVERR.profileUrl} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-ghost">
+                            <SiFiverr aria-hidden="true" /> View my Fiverr profile
+                        </a>
+                    )}
+                </Reveal>
+            </section>
+
             <Contact />
 
             <footer>
@@ -366,6 +478,12 @@ const Home = () => {
                     <p>Copyright © {new Date().getFullYear()} Koushik Bhowmick. All rights reserved.</p>
                 </div>
             </footer>
+
+            {card.mounted && (
+                <Suspense fallback={null}>
+                    <BusinessCard isOpen={card.open} onClose={closeCard} />
+                </Suspense>
+            )}
 
             {/* In-page Resume Modal Viewer */}
             <ResumeModal isOpen={isResumeOpen} onClose={() => setIsResumeOpen(false)} />

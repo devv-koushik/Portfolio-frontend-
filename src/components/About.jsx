@@ -159,8 +159,18 @@ const CERTS = [
         file: '/assets/Documents/Introduction to Programming in C.pdf',
         download: 'Koushik_NPTEL_C_Programming.pdf',
     },
-    { name: 'Introduction to Java Programming', issuer: 'NPTEL · Coursework Completed' },
-    { name: 'The Joy of Computing Using Python', issuer: 'NPTEL · Coursework Completed' },
+    {
+        name: 'Programming in Java',
+        issuer: 'IIT Kharagpur · NPTEL Elite + Silver (82%) · Jan–Apr 2026',
+        file: '/assets/Documents/Programming in Java.pdf',
+        download: 'Koushik_NPTEL_Java.pdf',
+    },
+    {
+        name: 'The Joy of Computing using Python',
+        issuer: 'IIT Madras · NPTEL Elite + Silver (81%) · Jan–Apr 2026',
+        file: '/assets/Documents/The Joy of Computing using Python.pdf',
+        download: 'Koushik_NPTEL_Python.pdf',
+    },
 ];
 
 const RADAR = [
